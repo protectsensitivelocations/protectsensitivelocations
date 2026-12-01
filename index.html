@@ -3,321 +3,239 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protect Sensitive Locations — ICE Enforcement Tracker</title>
-<meta name="description" content="Documenting ICE and Border Patrol enforcement actions at sensitive locations: churches, schools, hospitals, and courthouses across the United States.">
+<title>Protect Sensitive Locations — Immigration Enforcement Tracker</title>
+<meta name="description" content="A searchable tracker of immigration enforcement actions at schools, houses of worship, medical facilities, and essential services since January 2025. A project of Church World Service.">
 <meta property="og:title" content="Protect Sensitive Locations">
-<meta property="og:description" content="Documenting ICE enforcement actions at churches, schools, hospitals, and courthouses.">
+<meta property="og:description" content="Documenting immigration enforcement at schools, houses of worship, medical facilities, and essential services since January 2025. A project of Church World Service.">
 <meta property="og:url" content="https://protectsensitivelocations.org">
+<meta property="og:type" content="website">
 <meta property="og:image" content="https://protectsensitivelocations.org/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://protectsensitivelocations.org/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #0f0f0f;
-  --ink-2: #3a3a3a;
-  --ink-3: #6b6b6b;
+  --ink-2: #333333;
+  --ink-3: #5f5f5f;
   --paper: #faf9f6;
   --paper-2: #f0ede6;
-  --paper-3: #e5e0d6;
-  --rule: #d0c9bc;
-  --accent: #b5320a;
-  --accent-light: #f5ede9;
-  --tag-church: #1a4a6b;
-  --tag-church-bg: #e8f1f8;
-  --tag-school: #2d6a2d;
-  --tag-school-bg: #e8f5e8;
-  --tag-court: #6b3a00;
-  --tag-court-bg: #f5ede0;
-  --tag-hospital: #6b006b;
-  --tag-hospital-bg: #f5e8f5;
-  --tag-services: #00506b;
-  --tag-services-bg: #e0f2f8;
-  --tag-facility: #4a4a00;
-  --tag-facility-bg: #f5f5e0;
+  --rule: #d6d0c4;
+  --accent: #ffc20e;       /* accent color (currently CWS yellow); change here to retheme */
+  --accent-dark: #7a5a00;     /* darker gold for small text on light backgrounds */
+  --tag-religious: #1a4a6b; --tag-religious-bg: #e6eff7;
+  --tag-school: #2d6a2d;    --tag-school-bg: #e6f3e6;
+  --tag-medical: #6b1f6b;   --tag-medical-bg: #f4e8f4;
+  --tag-essential: #00506b; --tag-essential-bg: #e0f1f7;
+  --tag-disaster: #7a3d00;  --tag-disaster-bg: #f7ecdf;
   --serif: 'DM Serif Display', Georgia, serif;
-  --sans: 'DM Sans', system-ui, sans-serif;
-  --nav-h: 56px;
+  --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { font-family: var(--sans); background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.6; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* NAV */
-nav {
-  position: sticky; top: 0; z-index: 1000;
-  background: var(--ink); height: var(--nav-h);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 2rem; border-bottom: 2px solid var(--accent);
-}
-.nav-logo { font-family: var(--serif); font-size: 1.05rem; color: var(--paper); text-decoration: none; letter-spacing: 0.01em; }
-.nav-links { display: flex; gap: 2rem; list-style: none; }
-.nav-links a { color: var(--paper-3); text-decoration: none; font-size: 0.8rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.15s; }
-.nav-links a:hover { color: var(--paper); }
-.nav-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--paper); font-size: 1.5rem; line-height: 1; }
+/* HEADER */
+.site-header { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 3px solid var(--accent); }
+.header-inner { max-width: 1080px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.brand { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; color: var(--ink); }
+.brand img { height: 34px; width: auto; display: block; }
+.brand-name { font-family: var(--serif); font-size: 1.05rem; line-height: 1.1; padding-left: 0.9rem; border-left: 1px solid var(--rule); }
+.nav { display: flex; align-items: center; gap: 1.5rem; list-style: none; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+.nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.btn-report { display: inline-block; background: var(--ink); color: #fff !important; padding: 0.5rem 0.95rem; border-radius: 2px; font-weight: 600 !important; }
+.btn-report:hover { background: #333; text-decoration: none !important; }
+.report .btn-report { background: #fff; color: var(--ink) !important; white-space: nowrap; }
+.report .btn-report:hover { background: var(--paper-2); }
 
 /* HERO */
-.hero { background: var(--ink); color: var(--paper); padding: 5rem 2rem 4rem; border-bottom: 1px solid #333; }
-.hero-inner { max-width: 860px; margin: 0 auto; }
-.hero-eyebrow { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 1.25rem; }
-.hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.08; color: var(--paper); margin-bottom: 1.5rem; font-weight: 400; }
-.hero h1 em { font-style: italic; color: #c8b8a8; }
-.hero-lead { font-size: 1.05rem; color: #b0a898; max-width: 640px; line-height: 1.7; margin-bottom: 2.5rem; font-weight: 300; }
-.hero-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; padding-top: 2rem; border-top: 1px solid #2a2a2a; }
-.stat { display: flex; flex-direction: column; gap: 0.25rem; }
-.stat-n { font-family: var(--serif); font-size: 2.4rem; color: var(--paper); line-height: 1; }
-.stat-label { font-size: 0.72rem; color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; }
+.hero { background: var(--ink); color: var(--paper); padding: 4.5rem 2rem 3.5rem; }
+.hero-inner { max-width: 1080px; margin: 0 auto; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 1.1rem; }
+.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.08; margin-bottom: 1.4rem; }
+.hero h1 em { font-style: italic; color: #d9cdbd; }
+.hero-lead { font-size: 1.05rem; color: #c3bbae; max-width: 660px; line-height: 1.7; font-weight: 300; margin-bottom: 2.4rem; }
+.hero-stats { display: flex; gap: 2.75rem; flex-wrap: wrap; padding-top: 1.9rem; border-top: 1px solid #2c2c2c; }
+.stat { display: flex; flex-direction: column; gap: 0.3rem; }
+.stat-n { font-family: var(--serif); font-size: 2.4rem; line-height: 1; }
+.stat-label { font-size: 0.7rem; color: #9d9d9d; letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* SECTIONS */
 section { padding: 4rem 2rem; }
-section + section { border-top: 1px solid var(--rule); }
-.section-inner { max-width: 860px; margin: 0 auto; }
-.section-label { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 0.75rem; }
-.section-title { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 400; line-height: 1.2; margin-bottom: 1.5rem; color: var(--ink); }
-.section-body { color: var(--ink-2); font-size: 0.97rem; line-height: 1.8; font-weight: 300; }
-.section-body p + p { margin-top: 1rem; }
+.section-inner { max-width: 1080px; margin: 0 auto; }
+.section-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-dark); font-weight: 600; margin-bottom: 0.6rem; }
+.section-title { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin-bottom: 1.5rem; }
 
-/* TRACKER */
-#tracker-section { background: var(--paper); }
-.filters { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.75rem; align-items: center; }
-.filters label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-right: 0.25rem; }
-.filter-select {
-  appearance: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px;
-  padding: 0.45rem 2rem 0.45rem 0.75rem; font-family: var(--sans); font-size: 0.82rem; color: var(--ink);
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b6b6b'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 0.65rem center; transition: border-color 0.15s;
-}
-.filter-select:hover { border-color: var(--ink-3); }
-.filter-select:focus { outline: none; border-color: var(--ink); }
-.filter-reset { background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 0.45rem 0.9rem; font-family: var(--sans); font-size: 0.78rem; color: var(--ink-3); cursor: pointer; transition: all 0.15s; letter-spacing: 0.05em; }
+/* FILTERS */
+.filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+.filters input[type=search], .filter-select { font-family: var(--sans); font-size: 0.85rem; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 2px; padding: 0.5rem 0.75rem; }
+.filters input[type=search] { flex: 1 1 220px; min-width: 0; }
+.filter-select { appearance: none; padding-right: 2rem; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235f5f5f'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.65rem center; }
+.filter-select:hover, .filters input[type=search]:hover { border-color: var(--ink-3); }
+.filter-reset { font-family: var(--sans); font-size: 0.8rem; background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 0.5rem 0.9rem; color: var(--ink-3); cursor: pointer; }
 .filter-reset:hover { border-color: var(--ink-3); color: var(--ink); }
-.results-count { font-size: 0.78rem; color: var(--ink-3); margin-left: auto; font-style: italic; }
+.results-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.82rem; color: var(--ink-3); }
+.results-count { font-style: italic; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
 /* CARDS */
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
-.card { background: var(--paper); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; transition: background 0.15s; }
-.card:hover { background: var(--paper-2); }
-.card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
-.card-date { font-size: 0.72rem; color: var(--ink-3); letter-spacing: 0.06em; font-weight: 400; white-space: nowrap; }
-.card-tag { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 2px; white-space: nowrap; }
-.tag-Religious { background: var(--tag-church-bg); color: var(--tag-church); }
-.tag-School { background: var(--tag-school-bg); color: var(--tag-school); }
-.tag-Court { background: var(--tag-court-bg); color: var(--tag-court); }
-.tag-Hospital { background: var(--tag-hospital-bg); color: var(--tag-hospital); }
-.tag-Essential { background: var(--tag-services-bg); color: var(--tag-services); }
-.tag-Facility { background: var(--tag-facility-bg); color: var(--tag-facility); }
-.tag-Food { background: var(--tag-services-bg); color: var(--tag-services); }
-.card-location { font-family: var(--serif); font-size: 1.05rem; line-height: 1.25; color: var(--ink); }
-.card-place { font-size: 0.78rem; color: var(--ink-3); display: flex; align-items: center; gap: 0.3rem; }
-.card-place::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-.card-desc { font-size: 0.85rem; color: var(--ink-2); line-height: 1.65; font-weight: 300; flex: 1; }
-.card-source { font-size: 0.72rem; color: var(--accent); text-decoration: none; letter-spacing: 0.04em; border-bottom: 1px solid transparent; transition: border-color 0.15s; align-self: flex-start; }
-.card-source:hover { border-color: var(--accent); }
-.card-source-label { font-size: 0.72rem; color: var(--ink-3); font-style: italic; letter-spacing: 0.04em; align-self: flex-start; }
-.no-results { text-align: center; padding: 3rem; color: var(--ink-3); font-style: italic; background: var(--paper); border: 1px solid var(--rule); }
-.disclaimer-note { font-size: 0.78rem; color: var(--ink-3); font-style: italic; margin-top: 1rem; line-height: 1.6; }
+.card { background: var(--paper); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.card:hover { background: #fff; }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.card-date { font-size: 0.74rem; color: var(--ink-3); letter-spacing: 0.04em; white-space: nowrap; padding-top: 0.15rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: flex-end; }
+.tag { font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 2px; white-space: nowrap; }
+.tag-religious { background: var(--tag-religious-bg); color: var(--tag-religious); }
+.tag-school { background: var(--tag-school-bg); color: var(--tag-school); }
+.tag-medical { background: var(--tag-medical-bg); color: var(--tag-medical); }
+.tag-essential { background: var(--tag-essential-bg); color: var(--tag-essential); }
+.tag-disaster { background: var(--tag-disaster-bg); color: var(--tag-disaster); }
+.card-location { font-family: var(--serif); font-size: 1.08rem; line-height: 1.25; }
+.card-place { font-size: 0.8rem; color: var(--ink-3); }
+.card-desc { font-size: 0.88rem; color: var(--ink-2); line-height: 1.65; flex: 1; }
+.card-source { align-self: flex-start; font-size: 0.76rem; font-weight: 500; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--accent); padding-bottom: 1px; overflow-wrap: anywhere; }
+.card-source:hover { background: #fff3cc; }
+.no-results { display: none; text-align: center; padding: 3rem; color: var(--ink-3); font-style: italic; border: 1px solid var(--rule); background: #fff; }
+.load-more { display: none; margin: 1.5rem auto 0; font-family: var(--sans); font-size: 0.85rem; background: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.65rem 1.4rem; cursor: pointer; }
+.load-more:hover { background: var(--ink); color: #fff; }
 
-/* MAP */
-#map-section { background: var(--paper-2); }
-#map { width: 100%; height: 460px; border: 1px solid var(--rule); border-radius: 2px; margin-top: 1.5rem; }
-.map-legend { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1rem; }
-.legend-item { display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; color: var(--ink-3); }
-.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.15); }
+/* DISCLAIMER + REPORT */
+.disclaimer { margin-top: 2rem; padding: 1.25rem 1.5rem; background: #fff; border-left: 4px solid var(--accent); font-size: 0.9rem; color: var(--ink-2); line-height: 1.7; }
+.disclaimer strong { color: var(--ink); }
+.disclaimer a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.disclaimer p + p { margin-top: 0.6rem; }
+.report { margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.5rem; background: var(--ink); color: var(--paper); }
+.report h3 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; margin-bottom: 0.2rem; }
+.report p { font-size: 0.88rem; color: #c3bbae; max-width: 560px; }
+.report .btn-report { font-size: 0.85rem; text-decoration: none; padding: 0.7rem 1.2rem; letter-spacing: 0.02em; }
 
-/* CONTEXT */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
-.pullquote { font-family: var(--serif); font-size: 1.35rem; line-height: 1.45; color: var(--ink); font-style: italic; border-left: 3px solid var(--accent); padding-left: 1.5rem; margin: 2rem 0; }
+/* RESOURCES */
+#resources { background: var(--paper-2); border-top: 1px solid var(--rule); }
+.action-card { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-left: 4px solid var(--ink); padding: 1.5rem 1.75rem; border-radius: 2px; margin-bottom: 1.75rem; }
+.action-card:hover { background: var(--paper); }
+.action-kicker { color: var(--ink-3); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; margin-bottom: 0.35rem; }
+.action-title { font-family: var(--serif); font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.25; }
+.action-cta { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; border-bottom: 2px solid var(--ink); }
+.resource-list { list-style: disc; padding-left: 1.25rem; max-width: 760px; }
+.resource-list li { margin-bottom: 0.7rem; padding-left: 0.25rem; font-size: 0.98rem; line-height: 1.55; color: var(--ink-2); }
+.resource-list li::marker { color: var(--accent-dark); }
+.resource-list a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.resource-list a:hover { background: #fff3cc; }
 
 /* FOOTER */
-footer { background: var(--ink); color: var(--ink-3); padding: 3rem 2rem; font-size: 0.8rem; line-height: 1.7; }
-.footer-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-.footer-brand { font-family: var(--serif); font-size: 1rem; color: var(--paper-3); margin-bottom: 0.5rem; }
-.footer-note { max-width: 380px; }
-.footer-links { display: flex; flex-direction: column; gap: 0.35rem; }
-.footer-links a { color: var(--ink-3); text-decoration: none; }
-.footer-links a:hover { color: var(--paper-3); }
-.last-updated { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #222; font-size: 0.72rem; color: #444; max-width: 860px; margin-left: auto; margin-right: auto; }
+footer { background: var(--ink); color: #a8a8a8; padding: 2.75rem 2rem; font-size: 0.82rem; line-height: 1.7; }
+.footer-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+.footer-brand { font-family: var(--serif); font-size: 1.05rem; color: var(--paper); margin-bottom: 0.3rem; }
+footer a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.footer-links { display: flex; flex-direction: column; gap: 0.3rem; }
+.footer-meta { max-width: 1080px; margin: 1.75rem auto 0; padding-top: 1.25rem; border-top: 1px solid #262626; font-size: 0.74rem; color: #8a8a8a; }
 
 /* RESPONSIVE */
-@media (max-width: 680px) {
-  nav { padding: 0 1.25rem; }
-  .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: var(--ink); padding: 1rem 1.25rem; gap: 1rem; border-bottom: 2px solid var(--accent); }
-  .nav-links.open { display: flex; }
-  .nav-toggle { display: block; }
+@media (max-width: 760px) {
+  .header-inner { padding: 0.55rem 1.1rem; }
+  .brand img { height: 28px; }
+  .brand-name { display: none; }
+  .nav { gap: 0.9rem; }
+  .nav .hide-sm { display: none; }
+  .nav a { font-size: 0.7rem; }
+  .hero { padding: 3rem 1.25rem 2.5rem; }
+  .hero-stats { gap: 1.5rem 2rem; }
+  .stat-n { font-size: 2rem; }
   section { padding: 3rem 1.25rem; }
-  .hero { padding: 3.5rem 1.25rem 3rem; }
-  .two-col { grid-template-columns: 1fr; gap: 1.5rem; }
-  .hero-stats { gap: 1.5rem; }
-  .filters { gap: 0.5rem; }
-  .results-count { margin-left: 0; width: 100%; }
-  #map { height: 320px; }
+  .filter-select, .filters input[type=search] { flex: 1 1 100%; }
+  .cards-grid { grid-template-columns: 1fr; }
 }
-.leaflet-popup-content-wrapper { border-radius: 2px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
-.popup-loc { font-family: 'DM Serif Display', Georgia, serif; font-size: 0.95rem; margin-bottom: 0.2rem; }
-.popup-meta { font-size: 0.75px; color: #6b6b6b; }
 </style>
 </head>
 <body>
 
-<nav>
-  <a class="nav-logo" href="#top">Protect Sensitive Locations</a>
-  <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-  <ul class="nav-links">
-    <li><a href="#tracker-section">Incidents</a></li>
-    <li><a href="#map-section">Map</a></li>
-    <li><a href="#legislation">Legislation</a></li>
-    <li><a href="#litigation">Legal Challenges</a></li>
-    <li><a href="#chilling">Chilling Effect</a></li>
-    <li><a href="#about">About</a></li>
-  </ul>
-</nav>
-
-<div id="top"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="https://cwsglobal.org" target="_blank" rel="noopener" aria-label="Church World Service (opens cwsglobal.org)">
+      <img src="data:image/png;base64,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" alt="CWS logo" width="101" height="34">
+      <span class="brand-name">Protect Sensitive Locations</span>
+    </a>
+    <ul class="nav">
+      <li><a href="#tracker">Incidents</a></li>
+      <li class="hide-sm"><a href="#resources">Resources</a></li>
+      <li><a class="btn-report" href="https://cwsglobal.org/intake-form-immigration-enforcement-in-sensitive-locations/" target="_blank" rel="noopener">Report an incident</a></li>
+    </ul>
+  </div>
+</header>
 
 <div class="hero">
   <div class="hero-inner">
-    <p class="hero-eyebrow">Incident Tracker</p>
-    <h1>ICE Enforcement at<br><em>Sensitive Locations</em></h1>
-    <p class="hero-lead">On January 20, 2025, the Trump administration rescinded longstanding guidance protecting sensitive locations — including churches, schools, hospitals, and courthouses — from immigration enforcement. This tracker documents the result.</p>
+    <h1>Immigration Enforcement at<br><em>Sensitive Locations</em></h1>
+    <p class="hero-lead">In January 2025, the administration rescinded longstanding guidance that limited immigration enforcement at or near schools, houses of worship, medical facilities, and other places people go for essential services. This tracker documents what has happened since.</p>
     <div class="hero-stats">
-      <div class="stat"><span class="stat-n" id="stat-total">—</span><span class="stat-label">Documented Incidents</span></div>
-      <div class="stat"><span class="stat-n" id="stat-types">—</span><span class="stat-label">Location Types</span></div>
-      <div class="stat"><span class="stat-n" id="stat-updated">—</span><span class="stat-label">Last Updated</span></div>
+      <div class="stat"><span class="stat-n">182</span><span class="stat-label">Documented incidents</span></div>
+      <div class="stat"><span class="stat-n">28</span><span class="stat-label">States plus DC &amp; Puerto Rico</span></div>
+      <div class="stat"><span class="stat-n">5</span><span class="stat-label">Location types</span></div>
+      <div class="stat"><span class="stat-n">Dec 1, 2026</span><span class="stat-label">Last updated</span></div>
     </div>
   </div>
 </div>
 
-<!-- TRACKER -->
-<section id="tracker-section">
+<section id="tracker">
   <div class="section-inner">
-    <p class="section-label">Incident Database</p>
+    <p class="section-label">Incident database</p>
     <h2 class="section-title">Documented Enforcement Actions</h2>
-    <div class="filters">
-      <label>Filter by</label>
-      <select class="filter-select" id="filter-state" onchange="applyFilters()"><option value="">All States</option></select>
-      <select class="filter-select" id="filter-type" onchange="applyFilters()"><option value="">All Location Types</option></select>
-      <select class="filter-select" id="sort-by" onchange="applyFilters()">
-        <option value="date-desc">Newest First</option>
-        <option value="date-asc">Oldest First</option>
-        <option value="state">By State</option>
-        <option value="type">By Location Type</option>
+
+    <div class="filters" role="search">
+      <label class="sr-only" for="q">Search incidents</label>
+      <input type="search" id="q" placeholder="Search by place, city, or keyword">
+      <label class="sr-only" for="filter-state">Filter by state</label>
+      <select class="filter-select" id="filter-state"><option value="">All states</option></select>
+      <label class="sr-only" for="filter-type">Filter by location type</label>
+      <select class="filter-select" id="filter-type"><option value="">All location types</option></select>
+      <label class="sr-only" for="sort-by">Sort</label>
+      <select class="filter-select" id="sort-by">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="state">By state (A–Z)</option>
+        <option value="type">By location type</option>
       </select>
-      <button class="filter-reset" onclick="resetFilters()">Reset</button>
-      <span class="results-count" id="results-count"></span>
+      <button class="filter-reset" id="reset" type="button">Reset</button>
     </div>
+    <div class="results-bar">
+      <span class="results-count" id="results-count" aria-live="polite"></span>
+      <span>Incidents at more than one type of location appear under each type.</span>
+    </div>
+
     <div class="cards-grid" id="cards-grid"></div>
-    <p class="disclaimer-note">Note: This tracker documents reported incidents only. Many enforcement actions at sensitive locations go unreported — the true number of incidents is certainly higher.</p>
-    <div class="no-results" id="no-results" style="display:none;">No incidents match the current filters.</div>
-  </div>
-</section>
+    <div class="no-results" id="no-results">No incidents match the current filters.</div>
+    <button class="load-more" id="load-more" type="button">Show more incidents</button>
 
-<!-- MAP -->
-<section id="map-section">
-  <div class="section-inner">
-    <p class="section-label">Incident Map</p>
-    <h2 class="section-title">Incidents Across the United States</h2>
-    <div id="map"></div>
-    <div class="map-legend">
-      <div class="legend-item"><span class="legend-dot" style="background:#1a4a6b;"></span>Religious Site</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#2d6a2d;"></span>School</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#6b3a00;"></span>Courthouse</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#6b006b;"></span>Hospital / Medical</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#00506b;"></span>Essential Services</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#00506b;"></span>Food Pantry</div>
+    <div class="disclaimer">
+      <p><strong>About this data.</strong> This analysis is based on Church World Service’s review of federal immigration enforcement actions at or near sensitive locations since the federal government’s <a href="https://www.dhs.gov/publication/enforcement-actions-or-near-protected-areas" target="_blank" rel="noopener">memorandum on Enforcement Actions in or Near Protected Areas</a> in January 2025. The analysis draws on news reports, court filings, and public accounts from advocacy organizations and faith leaders. The analysis is inevitably incomplete due to unreported incidents, so figures on this site represent an undercount. This data also excludes thousands of incidents at courthouses.</p>
+    </div>
+
+    <div class="report">
+      <div>
+        <h3>Help us document additional enforcement incidents at or near sensitive locations</h3>
+      </div>
+      <a class="btn-report" href="https://cwsglobal.org/intake-form-immigration-enforcement-in-sensitive-locations/" target="_blank" rel="noopener">Report an incident &rarr;</a>
     </div>
   </div>
 </section>
 
-<!-- LEGISLATION -->
-<section id="legislation" style="background: var(--paper-2);">
+<section id="resources">
   <div class="section-inner">
-    <p class="section-label">History and Legislative Context</p>
-    <h2 class="section-title">The Protecting Sensitive Locations Act</h2>
-    <div class="section-body">
-      <p>Beginning in 1993, Democratic and Republican presidential administrations upheld policies affirming the principle that people must be able to access places such as schools, houses of worship, courthouses, and other locations that provide essential services without fear of detention or deportation.</p>
-      <p>In the more than three decades these "sensitive locations" guidelines were in place, Congress never codified policies limiting immigration enforcement action in sensitive locations. Without statutory protections, the current administration was able to rescind the latest iteration of the guidance on the first day of his second term.</p>
-      <p>Now, the threat of immigration enforcement is eroding individuals' and families' religious freedom and access to important community services. When people can take their child to school, go to the doctor, attend religious services, or appear in court without fear, families, neighborhoods, and institutions that uphold civic and religious life all stand to benefit.</p>
-      <p>The <strong>Protecting Sensitive Locations Act</strong> (<strong>H.R. 1061 / S. 455</strong>) — led by Rep. Adriano Espaillat and Senator Richard Blumenthal — would limit immigration enforcement in places where essential services, education, religious activities, and civic participation occur, or within 1,000 feet of such places. Under the bill, these locations include, but are not limited to:</p>
-      <ul style="margin: 1rem 0 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.4rem;">
-        <li>Places of worship and sites of religious ceremonies</li>
-        <li>Health care facilities, such as hospitals, clinics, and mental health centers</li>
-        <li>Schools and educational settings, including preschools, K–12 schools, colleges, and school activities</li>
-        <li>Child-focused locations, including childcare centers, foster care facilities, playgrounds, and school bus stops</li>
-        <li>Disaster relief and social service locations, including shelters, food banks, and community service providers</li>
-        <li>Civic and government locations, such as courthouses, congressional offices, Social Security offices, DMVs, and polling places</li>
-        <li>Public institutions, including libraries and labor union halls</li>
-      </ul>
-      <p>The bill includes exceptions for "exigent" circumstances involving clear and extraordinary threats to public safety. It notes that such circumstances should be "rare" and defines what circumstances can be deemed "exigent." It also stipulates specific requirements for tracking and reporting, in writing, instances in which officers invoke exigent circumstances to perform enforcement actions at or near sensitive locations.</p>
-      <p>
-        <a href="https://www.clasp.org/protecting-sensitive-locations-act/" target="_blank" rel="noopener" style="color: var(--accent);">Read more about the bill here.</a>
-        Find the full list of current 
-        <a href="https://www.congress.gov/bill/119th-congress/house-bill/1061/cosponsors" target="_blank" rel="noopener" style="color: var(--accent);">House</a>
-        and
-        <a href="https://www.congress.gov/bill/119th-congress/senate-bill/455/text" target="_blank" rel="noopener" style="color: var(--accent);">Senate</a>
-        cosponsors.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- LITIGATION -->
-<section id="litigation">
-  <div class="section-inner">
-    <p class="section-label">Legal Challenges</p>
-    <h2 class="section-title">Ongoing Legal Challenges to the Rescission of Sensitive Locations Guidance</h2>
-    <div class="section-body">
-      <p>There have been several separate lawsuits challenging the Trump administration's rescission of sensitive locations protections. Two separate courts have now ruled to temporarily block components of the administration's policy that allows immigration enforcement free rein to conduct raids at and around certain houses of worship.</p>
-
-      <p style="margin-top: 2rem; font-weight: 700; font-size: 1rem;">1. <em>Philadelphia Yearly Meeting of the Religious Society of Friends v. DHS</em> (D. Md. No. 8:25-cv-00243)</p>
-      <p>On January 27, a coalition of religious groups alleged violations of the First Amendment, the Religious Freedom Restoration Act, and the Administrative Procedures Act.</p>
-      <p>On February 24, 2025, the district court issued a preliminary injunction in the case blocking immigration officials from entering certain houses of worship to conduct immigration enforcement operations. The court <a href="https://democracyforward.org/work/legal/religious-groups-sue-trump-administration-over-ice-enforcement-in-houses-of-worship/" target="_blank" rel="noopener" style="color: var(--accent);">ruled</a> that plaintiffs likely had standing due to decreased attendance at worship services and social ministries.</p>
-      <p>The government has appealed and the case is ongoing. Find the latest filings <a href="https://www.courtlistener.com/docket/69580474/philadelphia-yearly-meeting-of-the-religious-society-of-friends-v-us/" target="_blank" rel="noopener" style="color: var(--accent);">here</a>.</p>
-
-      <p style="margin-top: 2rem; font-weight: 700; font-size: 1rem;">2. <em>New England Synod, ELCA v. DHS</em> (D. Mass., No. 4:25-cv-40102)</p>
-      <p>On July 28, 2025, several additional religious groups including multiple ELCA synods brought a suit against arrests at sensitive locations.</p>
-      <p>On February 13, 2026, a district judge ruled in the case to block the administration from immigration enforcement actions at or within 100 feet of certain places of worship. The place of worship must be regularly used by one of the named plaintiffs in the suit in order to be protected.</p>
-      <p>This case too is ongoing and the latest filings can be found <a href="https://www.courtlistener.com/docket/70939776/new-england-synod-evangelical-lutheran-church-in-america-v-department-of/" target="_blank" rel="noopener" style="color: var(--accent);">here</a>.</p>
-
-      <p style="margin-top: 1.5rem;">While these are vital steps toward protecting some religious sites, they are limited in reach and impact. Far more action and advocacy is needed to safeguard sensitive locations from ICE infringement.</p>
-    </div>
-  </div>
-</section>
-
-<!-- CHILLING EFFECT -->
-<section id="chilling" style="background: var(--paper-2);">
-  <div class="section-inner">
-    <p class="section-label">Public Health &amp; Civil Liberties</p>
-    <h2 class="section-title">The Chilling Effect</h2>
-    <div class="section-body">
-      <p>This tracker documents specific instances of ICE enforcement at sensitive locations, but the true and devastating impact and harms of the rescinded guidance are impossible to capture on a map or an incident tracker.</p>
-      <p>A shared understanding that certain locations are and will be protected from immigration enforcement has been shattered. Religious sites, schools, hospitals, courthouses, and other locations crucial to communities across the country have seen attendance plummet. Just a few examples:</p>
-
-      <p style="margin-top: 1.5rem;"><strong>Schools:</strong> Denver Public Schools documented in court that there has been a "noticeable decrease in school attendance across all schools" and an 85% attendance drop in certain areas on 'raid days.'</p>
-      <p><strong>Houses of worship:</strong> Testimony in several of the lawsuits demonstrates how widespread declines in attendance have been since early 2025. One congregation in Milwaukee reported a 50% decline in attendance, and a church-run diaper pantry saw participation fall from 300 families to 100.</p>
-      <p><strong>Medical settings:</strong> Healthcare providers have reported parents concerned about taking kids to the ER, pregnant women who skip prenatal care, and others deferring critical care out of fear across the country.</p>
-      <p><strong>Courthouses:</strong> Immigrants trying to follow the law and attend their scheduled court hearings are now forced to consider whether they will be arrested and detained without due process.</p>
-
-      <p style="margin-top: 1.5rem;">As a judge wrote in one of the sensitive locations cases, "there are many other means by which to enforce the nation's immigration laws" than conducting actions in locations like these.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="section-inner">
-    <p class="section-label">About This Project</p>
-    <h2 class="section-title">Methodology &amp; Sources</h2>
-    <div class="section-body">
-      <p>This database documents ICE and Border Patrol enforcement actions at or near sensitive locations, drawing on news reports, court filings, government data, and accounts from advocacy organizations and faith leaders.</p>
-      <p>This is a living database. If you have documentation of an incident not included here, please share via <a href="https://forms.gle/R4Aaen7snX4pNfNz6" target="_blank" rel="noopener" style="color: var(--accent);">this form</a>.</p>
-    </div>
+    <p class="section-label">Additional resources</p>
+    <h2 class="section-title">Resources &amp; Tools to Take Action</h2>
+    <a class="action-card" href="https://cwsglobal.org/action-alerts/urge-your-members-of-congress-to-pass-the-protecting-sensitive-locations-act/" target="_blank" rel="noopener"><p class="action-kicker">CWS Action Alert</p><p class="action-title">Urge Your Members of Congress to Pass the Protecting Sensitive Locations Act</p><span class="action-cta">Take action &rarr;</span></a>
+    <ul class="resource-list">
+      <li>The Law, Rights, and Religion Project: <a href="https://lawrightsreligion.org/our-work/rfra-immigration-faq" target="_blank" rel="noopener">FAQs on Religious Liberty &amp; Immigration</a></li>
+      <li>Church World Service: <a href="https://cwsglobal.org/policy-statements/bill-summary-protecting-sensitive-locations-act/" target="_blank" rel="noopener">Bill Summary: Protecting Sensitive Locations Act</a></li>
+      <li>Center for Law and Social Policy: <a href="https://www.clasp.org/wp-content/uploads/2026/01/Protecting-Sensitive-Locations-Act-2026.pdf" target="_blank" rel="noopener">Support the Protecting Sensitive Locations Act of 2025 (H.R.1061/S.455)</a></li>
+      <li>National Immigration Law Center: <a href="https://www.nilc.org/resources/factsheet-trumps-rescission-of-protected-areas-policies-undermines-safety-for-all/" target="_blank" rel="noopener">Factsheet: Trump’s Rescission of Protected Areas Policies Undermines Safety for All</a></li>
+      <li>American Immigration Council: <a href="https://www.americanimmigrationcouncil.org/blog/how-states-respond-immigration-enforcement-in-sensitive-locations/" target="_blank" rel="noopener">Protected No More – How States Are Responding to Immigration Enforcement in Sensitive Locations</a></li>
+      <li>Baptist Joint Committee for Religious Liberty: <a href="https://bjconline.org/app/uploads/2026/09/Immigration-Enforcement-Preparedness-Guidebook-Final-9-2026.pdf" target="_blank" rel="noopener">An Immigration Enforcement Preparedness Guide for Faith Communities</a></li>
+    </ul>
   </div>
 </section>
 
@@ -325,256 +243,86 @@ footer { background: var(--ink); color: var(--ink-3); padding: 3rem 2rem; font-s
   <div class="footer-inner">
     <div>
       <p class="footer-brand">Protect Sensitive Locations</p>
-      <p class="footer-note">A documentation project tracking ICE and Border Patrol enforcement actions at churches, schools, hospitals, and courthouses since the rescission of sensitive location guidance on January 20, 2025.</p>
+      <p>A project of <a href="https://cwsglobal.org" target="_blank" rel="noopener">Church World Service</a>.</p>
     </div>
     <div class="footer-links">
-      <a href="#tracker-section">Incident Database</a>
-      <a href="#map-section">Map View</a>
-      <a href="#legislation">Legislation</a>
-      <a href="#litigation">Legal Challenges</a>
-      <a href="#chilling">Chilling Effect</a>
-      <a href="https://forms.gle/R4Aaen7snX4pNfNz6" target="_blank" rel="noopener">Submit a Tip</a>
+      <a href="#tracker">Incident database</a>
+      <a href="#resources">Resources</a>
+      <a href="https://cwsglobal.org/intake-form-immigration-enforcement-in-sensitive-locations/" target="_blank" rel="noopener">Report an incident</a>
     </div>
   </div>
-  <div class="last-updated" id="footer-updated">Data updated regularly. All incidents sourced from public records and news reports.</div>
+  <div class="footer-meta">Data last updated December 1, 2026. 182 incidents documented from news reports and public sources.</div>
 </footer>
 
 <script>
-// Helper: is a string a real URL?
-function isURL(s) { return s && (s.startsWith('http://') || s.startsWith('https://')); }
+// ── DATA (built from the Google Sheet "Immigration Enforcement Infringement on Sensitive Locations")
+// Fields: d = date (YYYY-MM-DD), n = location name, c = city, s = state, x = incident description,
+//         t = location types (list), u = source URL
+const INCIDENTS = [{"d":"2025-01-26","n":"Fuente de Vida Church","c":"Tucker","s":"GA","x":"Man arrested by ICE outside of church while attending service with his family.","t":["Religious Site"],"u":"https://www.newsweek.com/ice-strikes-church-service-migrant-arrested-immigration-2023392https:/www.newsweek.com/ice-strikes-church-service-migrant-arrested-immigration-2023392"},{"d":"2025-02-26","n":"Acero Charter School","c":"Chicago (Brighton Park)","s":"IL","x":"Man detained while dropping child off at school.","t":["School"],"u":"https://www.wbez.org/immigration/2025/02/26/immigration-agents-make-arrest-outside-a-chicago-school-during-drop-off-officials-say"},{"d":"2025-03-02","n":"Christ Fellowship","c":"Everson","s":"WA","x":"Family torn apart after father arrested outside of church and deported.","t":["Religious Site"],"u":"https://www.kuow.org/governing/2025-03-06/washington-family-torn-apart-after-father-arrested-outside-church-and-deported"},{"d":"2025-03-05","n":"Arthur Middle School","c":"Trenton","s":"MI","x":"ICE arrests father moments after he dropped off his child.","t":["School"],"u":"https://www.yahoo.com/news/michigan-immigrant-father-arrested-ice-005542142.html"},{"d":"2025-03-18","n":"Welcome House Refugee Ministry","c":"Raleigh","s":"NC","x":"Immigration agents show up at ministry for two hours, in spite of ongoing court injunction.","t":["Religious Site"],"u":"https://baptistnews.com/article/despite-court-injunction-immigration-agents-show-up-at-cbf-ministry/"},{"d":"2025-03-19","n":"Alpha Project Homeless Shelter","c":"San Diego","s":"CA","x":"ICE agents take one person into custody in San Diego homeless shelter","t":["Essential Services"],"u":"https://www.sandiegouniontribune.com/2025/03/22/ice-just-visited-a-san-diego-homeless-shelter-new-rules-say-how-thats-supposed-to-go/"},{"d":"2025-04-07","n":"Lillian Street Elementary Schools","c":"Los Angeles","s":"CA","x":"ICE present at elementary school","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2025-04-07","n":"Russell Elementary School","c":"Los Angeles","s":"CA","x":"ICE present at elementary school","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2025-05-20","n":"Central United Methodist Church","c":"Charlotte","s":"NC","x":"ICE agents stage multiple enforcement actions outside of church during preschool pick up time","t":["Religious Site","School"],"u":"https://www.wcnc.com/article/news/local/methodist-church-ice-agents-preschool-pickup-5-28-2025/275-0da22fdc-b8c4-45ac-8219-d6bb03b5a9ea"},{"d":"2025-06-11","n":"Downey Memorial","c":"Downey","s":"CA","x":"Armed ICE agents in face coverings confront and threaten pastor, detain man in church parking lot.","t":["Religious Site"],"u":"https://abc7.com/post/downey-pastor-recounts-takedown-man-immigration-officers-church-property/16743743/"},{"d":"2025-06-11","n":"Our Lady of Perpetual Help Church","c":"Downey","s":"CA","x":"Immigration sweeps of a second Downey church","t":["Religious Site"],"u":"https://www.thedowneypatriot.com/articles/tensions-high-as-immigration-sweeps-reach-downey-churches"},{"d":"2025-06-12","n":"St. Michael’s Episcopal Church","c":"Newberg","s":"OR","x":"ICE detains business owner outside of Newberg, Oregon church","t":["Religious Site"],"u":"https://www.kgw.com/article/news/politics/national-politics/oregon-man-newberg-ice-detained-moises-sotelo-casas/283-49b5d305-0641-423e-b6ed-dc0b790b851a"},{"d":"2025-06-12","n":"Hope the Mission","c":"North Hollywood","s":"CA","x":"ICE agents arrest man at homeless shelter after visiting repeatedly for months.","t":["Essential Services"],"u":"https://laist.com/brief/news/hollywood-homeless-shelter-federal-agents-immigration-karen-bass"},{"d":"2025-06-17","n":"Ruben Salazar High School","c":"Los Angeles","s":"CA","x":"ICE agents trespass -- and urinate -- on grounds of California high school.","t":["School"],"u":"https://www.cbsnews.com/losangeles/news/immigration-agents-urinating-pico-rivera-high-school-parking-lot/"},{"d":"2025-06-20","n":"Our Lady of Lourdes","c":"Montclair","s":"CA","x":"ICE arrests longtime parishioner","t":["Religious Site"],"u":"https://calmatters.org/california-divide/2025/07/ice-targets-immigrants-church-grounds/"},{"d":"2025-06-20","n":"St. Adelaide Parish","c":"Highland","s":"CA","x":"ICE agents chase several men onto church parking lot","t":["Religious Site"],"u":"https://calmatters.org/california-divide/2025/07/ice-targets-immigrants-church-grounds/"},{"d":"2025-07-01","n":"Glendale Memorial Hospital","c":"Glendale","s":"CA","x":"Federal agents sat guard in the hospital lobby for two weeks after a detainee had a medical emergency.","t":["Medical Facility"],"u":"https://kffhealthnews.org/news/article/ice-immigrants-hospitals-detained-california-privacy-rights/"},{"d":"2025-07-03","n":"Riverside Park Batting Cages","c":"New York City","s":"NY","x":"ICE approach youth baseball practice and begin questioning, threatening children.","t":["School"],"u":"https://abc7ny.com/amp/post/nyc-youth-baseball-coach-says-ice-agents-approached-members-team-practicing-riverside-park-manhattan/17060854/"},{"d":"2025-07-08","n":"Ontario Advanced Surgery Center","c":"Ontario","s":"CA","x":"ICE detained a landscaper who ran inside the surgical center; even staff demanded a warrant.","t":["Medical Facility"],"u":"https://apnews.com/article/ice-arrest-california-surgery-center-c827038f1a40227dc05ab1c28b048035"},{"d":"2025-07-15","n":"Guidepost Montessori School","c":"Portland","s":"OR","x":"ICE arrests chiropractor as he drops off his young child.","t":["School"],"u":"https://www.theguardian.com/us-news/2025/jul/17/oregon-ice-arrests-outside-preschool"},{"d":"2025-07-26","n":"Youth homeless shelter (name withheld)","c":"Los Angeles (Hollywood)","s":"CA","x":"ICE agent visits homeless shelter after circling in tinted SUVs","t":["Essential Services"],"u":"https://www.nbclosangeles.com/news/national-international/ice-targets-los-angeles-homeless-shelter/3753888/"},{"d":"2025-07-29","n":"John Muir Medical Center","c":"Concord","s":"CA","x":"ICE shows up at California hospital with no clarity about rules or potential impact on staff","t":["Medical Facility"],"u":"https://calmatters.org/health/2025/08/immigration-hospitals-workers-fear/"},{"d":"2025-07-31","n":"Community Bible Church","c":"Jackson","s":"WY","x":"Longtime resident detained by ICE in parking lot of local church.","t":["Religious Site"],"u":"https://www.newsweek.com/man-living-community-26-years-detained-ice-church-parking-lot-2107058"},{"d":"2025-08-01","n":"NIH Clinical Center","c":"Bethesda","s":"MD","x":"ICE detained a woman seeking medical care at the hospital.","t":["Medical Facility"],"u":"https://www.washingtonpost.com/health/2025/08/08/nih-clinical-center-ice-arrest/"},{"d":"2025-08-05","n":"Southwest Elementary School","c":"Phoenix","s":"AZ","x":"Two people detained near elementary school, one agent was observed escorting a student.","t":["School"],"u":"https://cactuspolitics.com/2025/08/two-people-detained-by-southwest-elementary-school-raises-concerns/"},{"d":"2025-08-06","n":"Laurel Elementary","c":"Oceanside","s":"CA","x":"ICE arrest a parent outside school during student drop off","t":["School"],"u":"https://inewsource.org/2025/08/06/san-diego-ice-school-arrest-immigration-chula-vista/"},{"d":"2025-08-06","n":"Camarena Elementary School","c":"Chula Vista","s":"CA","x":"ICE arrests South Korean mother outside school as families drop off students","t":["School"],"u":"https://www.kpbs.org/news/border-immigration/2025/08/08/what-we-know-about-ice-arrest-of-a-parent-outside-a-chula-vista-elementary-school"},{"d":"2025-08-06","n":"Medical Clinic","c":"Los Angeles","s":"CA","x":"Pregnant U.S. citizen detained by agents searching for her husband after leaving clinic for her pregnancy check up.","t":["Medical Facility"],"u":"https://www.nbclosangeles.com/news/local/pregnant-us-citizen-speaks-out-ice-immigration/3761282/"},{"d":"2025-08-11","n":"Arleta High School","c":"Los Angeles","s":"CA","x":"ICE and Border Patrol arrest 15-year old boy with special needs at gun point outside high school in alleged case of mistaken identity.","t":["School"],"u":"https://abc7.com/post/family-file-lawsuit-says-15-year-old-boy-special-needs-was-wrongfully-detained-feds-outside-arleta-high-school/17656546/"},{"d":"2025-08-13","n":"Restoration Church","c":"South Portland","s":"ME","x":"Pastor of the church detained after previously calling a friend saying that he was being followed home from work at the church.","t":["Religious Site"],"u":"https://www.christianpost.com/news/congolese-pastor-who-founded-a-maine-church-detained-by-ice.html"},{"d":"2025-08-14","n":"Linda Vista Elementary School","c":"San Diego","s":"CA","x":"ICE arrests father near elementary school while he was waiting to pick up his child.","t":["School"],"u":"https://www.kpbs.org/news/border-immigration/2025/08/15/san-diego-unified-responds-to-ice-arrest-outside-linda-vista-elementary"},{"d":"2025-08-19","n":"Garden Grove Elementary School","c":"Garden Grove","s":"CA","x":"Father briefly detained after dropping his child off at a Garden Grove elementary school.","t":["School"],"u":"https://www.ocregister.com/2025/08/20/father-briefly-detained-by-ice-after-dropping-off-child-at-garden-grove-school/"},{"d":"2025-08-20","n":"Park Dale Lane Elementary","c":"Encinitas","s":"CA","x":"Armed men arrested a father outside elementary school, while his spouse and young daughter watched.","t":["School"],"u":"https://timesofsandiego.com/politics/2025/08/20/encinitas-elementary-school-ice-arrest/"},{"d":"2025-08-21","n":"Cottonwood School","c":"Portland","s":"OR","x":"School forced to relocate after ICE engages in activity nearby created safety concerns","t":["School"],"u":"https://www.kgw.com/article/news/local/protests/cottonwood-school-relocates-consistent-protests-outside-ice-facility/283-ca0ae70c-05c5-41c0-b55b-4baed5063b2c"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"One of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The second of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The third of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The fourth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The fifth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The sixth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The seventh of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The eighth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The ninth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-08-23","n":"DC area Black and Latino churches","c":"Washington","s":"DC","x":"The tenth of ten separate incidents identified by Rev. Patricia Fears documenting ICE vehicles or agents staging operations in DC church parking lots","t":["Religious Site"],"u":"https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/"},{"d":"2025-09-03","n":"Brentwood High School","c":"Brentwood","s":"NY","x":"ICE officials posted near a Long Island High School on the first day of classes; causing fear in teachers, parents, and students.","t":["School"],"u":"https://abc7ny.com/post/masked-ice-agents-spotted-long-island-high-school-is-sparking-fears-among-parents-students/17742571/"},{"d":"2025-09-04","n":"Lakewood Elementary School","c":"Ann Arbor","s":"MI","x":"DACA recipient detained by ICE while dropping 8-year-old son at school.","t":["School"],"u":"https://laopinion.com/2025/09/14/inmigrante-mexicano-con-daca-fue-detenido-por-ice-cuando-llevaba-a-su-hijo-a-la-escuela"},{"d":"2025-09-11","n":"Talbot Elementary School","c":"Portland","s":"ME","x":"Parent detained outside elementary school in the morning during drop off. Agents refused to identify themselves to school staff.","t":["School"],"u":"https://www.mainepublic.org/courts-and-crime/2025-09-12/arrest-of-a-portland-parent-near-an-elementary-school-by-unidentified-agents-sparks-widespread-fear"},{"d":"2025-09-12","n":"Small World Learning Center","c":"Franklin Park","s":"IL","x":"Father shot dead less than a minute after dropping his 3-year old off at day care","t":["School"],"u":"https://www.washingtonpost.com/immigration/2025/09/28/ice-officers-chicago-shooting-dhs-video/"},{"d":"2025-09-15","n":"Unidentified School (Oklahoma)","c":"Unidentified City (Oklahoma)","s":"OK","x":"Single father of 6 U.S. citizen children detained, deported immediately after dropping his kids off at school.","t":["School"],"u":"https://www.dallasnews.com/news/immigration/2025/12/23/single-father-of-six-us-citizen-children-sought-a-special-visa-ice-still-deported-him/"},{"d":"2025-09-16","n":"UCLA Emergency Room","c":"Los Angeles","s":"CA","x":"The nurse said that an ICE agent – wearing a mask and without any clear identification – brought a woman already in custody to the hospital. The agent blocked the nurse from assessing and touching the patient.","t":["Medical Facility"],"u":"https://www.theguardian.com/us-news/2025/sep/16/california-ice-hospitals-patient-care"},{"d":"2025-09-22","n":"Ka La'i Ola Housing for wildfire survivors","c":"Lahaina","s":"HI","x":"ICE raid state-run housing community for wildfire survivors.","t":["Essential Services"],"u":"https://civilbeat.org/2025/09/immigrant-lahaina-fire-survivors-terrified-by-ice-presence/"},{"d":"2025-09-24","n":"City homeless shelter (3034 W. Foster Ave.)","c":"Chicago","s":"IL","x":"ICE detained and then released two people outside a city-run homeless shelter","t":["Essential Services"],"u":"https://www.cbsnews.com/chicago/news/illinois-coalition-immigrant-refugee-rights-ice-targeting-homeless-shelters-arrests/"},{"d":"2025-09-25","n":"DC Bilingual Public Charter School","c":"Washington","s":"DC","x":"A \"caravan\" of ICE agents arrest two men outside a public charter school in view of students.","t":["School"],"u":"https://www.nbcwashington.com/investigations/after-immigration-arrest-near-dc-school-how-an-educator-and-officer-found-common-ground/4054518/"},{"d":"2025-10-01","n":"Austin Elementary School","c":"Galveston","s":"TX","x":"Sheriff's deputies, working with federal immigration officials, detained two fathers after they dropped children off near elementary school","t":["School"],"u":"https://www.galvnews.com/news/galveston-county-deputies-detain-two-undocumented-parents-near-austin-elementary/article_b977c827-de60-5c9d-bd8f-b5cbf7d8cb96.html"},{"d":"2025-10-03","n":"Funston Elementary School","c":"Chicago","s":"IL","x":"Children traumatized by immigration raid and tear gas","t":["School"],"u":"https://apnews.com/article/chicago-immigration-trump-crackdown-school-children-c9a19835cac13c0fbbebcc9f4bf4f0a2"},{"d":"2025-10-03","n":"Humboldt Park Hospital","c":"Chicago","s":"IL","x":"Alderperson handcuffed by agents outside of Humboldt Park Hospital","t":["Medical Facility"],"u":"https://abc7chicago.com/post/chicago-immigration-news-aldermen-speak-militarized-enforcement-humboldt-park-area/17931599/"},{"d":"2025-10-08","n":"West Loop area Elementary School","c":"Chicago","s":"IL","x":"Agents wearing face coverings pull a screaming woman from her car in front of elementary school.","t":["School"],"u":"https://www.snopes.com/news/2025/10/10/video-ice-parents-school-chicago/"},{"d":"2025-10-08","n":"Lincoln Elementary School","c":"Oak Park","s":"IL","x":"Attorney arrested by ICE outside his child's elementary school.","t":["School"],"u":"https://www.oakpark.com/2025/10/21/oak-park-attorney-detained-by-ice-outside-elementary-school/"},{"d":"2025-10-12","n":"St. Jerome Catholic Church","c":"Rogers Park","s":"IL","x":"Agents detained a man in front of church during Spanish Mass; priest warned parishioners and neighbors attempted to form a human chain to protect him.","t":["Religious Site"],"u":"https://www.lanacion.com.ar/estados-unidos/illinois/la-migra-esta-en-el-estacionamiento-tension-en-una-iglesia-de-chicago-durante-una-misa-en-espanol-nid15102025/"},{"d":"2025-10-16","n":"Thomas Kelly Preperatory College","c":"Chicago","s":"IL","x":"ICE present at Chicago-area high school and asked to leave.","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2025-10-17","n":"Row Hotel Shelter","c":"New York City","s":"NY","x":"Agents in tactical gear arrest several people outside migrant shelter for families.","t":["Essential Services"],"u":"https://www.thecityreporter.nyc/2025/10/17/row-hotel-ice-raid-shelter/"},{"d":"2025-10-21","n":"Decatur Classical School","c":"Chicago","s":"IL","x":"Agents arrest school employee right outside North Side school.","t":["School"],"u":"https://chicago.suntimes.com/immigration/2025/10/21/immigration-arrest-decatur-classical-school"},{"d":"2025-10-23","n":"Learning Nest Preschool","c":"Issaquah","s":"WA","x":"Immigration officer follows woman into preschool as she attempts to drop off her child.","t":["School"],"u":"https://www.kuow.org/education/2025-10-31/issaquah-on-edge-after-ice-arrest-outside-day-care-center"},{"d":"2025-10-24","n":"A.N. Pritzker High School","c":"Chicago","s":"IL","x":"School goes on lockdown amid multiple reports of ICE presence","t":["School"],"u":"https://abc7chicago.com/post/ice-chicago-news-demonstrators-broadview-facility-dhs-defends-apparent-tear-gas-use-little-village-protesters/18066452/"},{"d":"2025-10-24","n":"Burr Elementary School","c":"Chicago","s":"IL","x":"Arrests on nearby streets disrupt the school day.","t":["School"],"u":"https://abc7chicago.com/post/ice-chicago-news-demonstrators-broadview-facility-dhs-defends-apparent-tear-gas-use-little-village-protesters/18066452/"},{"d":"2025-11-01","n":"Faith United Methodist Church","c":"Staten Island","s":"NY","x":"Agents arrest a soldier's stepfather in the vicinity of local church","t":["Religious Site"],"u":"https://www.silive.com/news/2025/12/ice-presence-near-staten-island-food-pantries-what-community-leaders-are-doing.html"},{"d":"2025-11-05","n":"Rayito de Sol Spanish Immersion Early Learning Center","c":"Chicago","s":"IL","x":"Teacher detained at school entrance by immigration enforcement agents.","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2025-11-06","n":"FEMA damange assessment zone","c":"Chicago","s":"IL","x":"Multi-agency disaster response and damage assessment team stands down amid ICE operations","t":["Disaster/Emergency"],"u":"https://www.aol.com/articles/fema-agents-couldn-t-survey-202657625.html"},{"d":"2025-11-15","n":"Iglesia Pentecostal Casa de Dios","c":"Charlotte","s":"NC","x":"Agents raided Spanish-language church, taking one man away whose wife and child were inside the church and attempting to arrest others.","t":["Religious Site"],"u":"https://www.charlotteobserver.com/news/politics-government/article312932422.html"},{"d":"2025-11-18","n":"Good Shepard Church","c":"Charlotte","s":"NC","x":"Border Patrol agents arrest multiple men just outside of church in South Charlotte.","t":["Religious Site"],"u":"https://www.wcnc.com/article/news/politics/immigration-news/border-patrol-arrest-outside-church/275-fdd384f6-b730-4be1-81c4-bea7e24c97c2"},{"d":"2025-11-20","n":"Hoover Elementary School","c":"Oakland","s":"CA","x":"ICE agents chase grandfather after dropping his child off at school, resulting in a crash.","t":["School"],"u":"https://www.cbsnews.com/sanfrancisco/news/oakland-community-rallies-together-ice-seen-near-school/"},{"d":"2025-11-23","n":"No More Deaths humanitarian aid camp","c":"Arivaca","s":"AZ","x":"Border Patrol raids medical site with no warning or warrant, arresting three people.","t":["Essential Services"],"u":"https://theintercept.com/2025/12/02/border-patrol-raid-no-more-deaths-arizona/"},{"d":"2025-12-02","n":"Faith United Methodist Church","c":"Staten Island","s":"NY","x":"ICE attempts to enter church during food pantry hours","t":["Religious Site","Essential Services"],"u":"https://www.silive.com/news/2025/12/ice-presence-near-staten-island-food-pantries-what-community-leaders-are-doing.html"},{"d":"2025-12-06","n":"Augsburg University","c":"Minneapolis","s":"MN","x":"University President says ICE illegally detained student in campus parking lot.","t":["School"],"u":"https://www.mprnews.org/story/2025/12/08/augsburg-university-president-ice-illegally-detained-student-didnt-show-warrant"},{"d":"2025-12-07","n":"Church of the Assumption of the Blessed Virgin Mary","c":"Richfield","s":"MN","x":"ICE agents circle church as Sunday Mass was ending.","t":["Religious Site"],"u":"https://www.aclu-mn.org/cases/tincher-v-noem/?document=Tincher-v-Noem-et-al-"},{"d":"2025-12-17","n":"Pinehurst Elementary","c":"Salisbury","s":"MD","x":"Six ICE agents in tactical gear and face coverings arrest mother just after she dropped off her daughter at elementary school.","t":["School"],"u":"https://www.wmdt.com/2025/12/eexclusive-ice-arrest-outside-of-pinehurst-elementary-sparks-backlash/"},{"d":"2025-12-31","n":"Hennepin County Medical Center","c":"Minneapolis","s":"MN","x":"Individual hospitalized after ICE arrest, and agents refuse to leave hospital. Agents accessed private spaces including staff-only areas.","t":["Medical Facility"],"u":"https://sahanjournal.com/immigration/hcmc-patient-arrested-immigration-agents-ice-unidos-mn/"},{"d":"2026-01-01","n":"Aquila Elementary School","c":"St. Louis Park","s":"MN","x":"Days of increasingly disruptive ICE presence reported at the school and across the street","t":["School"],"u":"https://sahanjournal.com/education/saint-louis-park-aquila-elementary-ice-presence/"},{"d":"2026-01-04","n":"St. Gabriel the Archangel Catholic Church","c":"Hopkins","s":"MN","x":"ICE agents wearing ski masks surveilled the Church during Mass. Attendance cut by half due to fear of being detained.","t":["Religious Site"],"u":"https://www.ewtnnews.com/world/us/minnesota-ice-catholic-church"},{"d":"2026-01-07","n":"Roosevelt High School","c":"Minneapolis","s":"MN","x":"Border Patrol agents came onto school property and tackled several people during dismissal time, deployed chemical weapons on bystanders.","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2026-01-07","n":"Un Mundo Nuevo Children's Academy","c":"Apple Valley","s":"MN","x":"ICE detains preschool teacher as she exits school building. Agents falsely claimed someone hit her car to coerce her out of the building.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-07","n":"Mis Amigos Spanish Immersion Preschool","c":"Golden Valley","s":"MN","x":"Masked men in vehicles circled the block of the preschool.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-07","n":"Jardin Spanish Immersion Academy","c":"Minneapolis","s":"MN","x":"Agents remove teacher from her car directly outside school.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-12","n":"Concord Education Center","c":"Inver Grove Heights","s":"MN","x":"Agents arrest an employee of a special education school in school parking lot.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-14","n":"Brookly Center area school bus stop","c":"Brooklyn Center","s":"MN","x":"Federal agents detain parent of elementary school student at bus stop","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-15","n":"Salvation Army Bridgeton Corps","c":"Bridgeton","s":"NJ","x":"ICE stage operations in parking lot next to Salvation Army community center and food pantry.","t":["Essential Services"],"u":"https://wfpg.com/bridgeton-police-chief-ice-response/"},{"d":"2026-01-15","n":"St Paul Public Schools","c":"St. Paul","s":"MN","x":"Two vans carrying school students and staff pulled over by immigration agents en route to school (1/2)","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-15","n":"St Paul Public Schools","c":"St. Paul","s":"MN","x":"Two vans carrying school students and staff pulled over by immigration agents en route to school (2/2)","t":["School"],"u":"https://www.nytimes.com/2026/02/04/us/minnesota-educators-immigration-agents-lawsuit-schools-bus-stops.html"},{"d":"2026-01-15","n":"Mercy Hospital Emergency Room","c":"Mounds View","s":"MN","x":"Couple detained by ICE en route to emergency room","t":["Medical Facility"],"u":"https://sahanjournal.com/health/ice-detains-mounds-view-couple/"},{"d":"2026-01-15","n":"Princeton Public School","c":"Princeton","s":"NJ","x":"Father detained by ICE immediately after dropping off his 9-year-old at school.","t":["School"],"u":"https://www.yahoo.com/news/articles/ice-detains-2-men-princeton-010805261.html?guccounter=1"},{"d":"2026-01-16","n":"Portland Adventist Health","c":"Portland","s":"OR","x":"Entire family detained while seeking medical care for 7-year-old child.","t":["Medical Facility"],"u":"https://www.opb.org/article/2026/01/23/gresham-family-seeking-medical-care-child-detained-immigration-officers/"},{"d":"2026-01-20","n":"Anoka-Hennepin School District","c":"Anoka","s":"MN","x":"Two student vans with high school students on board pulled over by immigration agents (1/2)","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-20","n":"Anoka-Hennepin School District","c":"Anoka","s":"MN","x":"Two student vans with high school students on board pulled over by immigration agents (2/2)","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-21","n":"Aŋpétu Téča Education Center","c":"Roseville","s":"MN","x":"DHS agents use Roseville area school as a staging area.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-21","n":"Little Canada Elementary School","c":"Minneapolis","s":"MN","x":"School implements extra security measures while DHS agents stage operations in parking lot during school hours.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-21","n":"Columbia Heights High School","c":"Minneapolis","s":"MN","x":"ICE present at Columbia Heights high school","t":["School"],"u":"https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/"},{"d":"2026-01-22","n":"Hopkins Public School Bus Stop","c":"Hopkins","s":"MN","x":"Parents report seeing ICE waiting near bus stop and detaining a young child.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-23","n":"Drachman Montessori Magnet School","c":"Tucson","s":"AZ","x":"Three asylum seekers arrested by masked agents outside school playground","t":["School"],"u":"https://tucson.com/news/local/border/article_7ca5ee34-53c0-4e2f-8ee2-f641322715b8.html"},{"d":"2026-01-24","n":"Bergen County bus stop","c":"Teaneck","s":"NJ","x":"Agents stop and question child at bus stop.","t":["School"],"u":"https://patch.com/new-jersey/teaneck/ice-disputes-account-child-being-questioned-bergen-county"},{"d":"2026-01-27","n":"Ypsilanti Community Schools","c":"Ypsilanti","s":"MI","x":"Parents taken into custody near school bus drop-off spot.","t":["School"],"u":"https://www.cbsnews.com/detroit/news/ypsilanti-parents-detained-by-ice-near-school-bus-stop/"},{"d":"2026-01-27","n":"Chula Vista School","c":"Chula Vista","s":"CA","x":"Parents detained shortly after school drop-off","t":["School"],"u":"https://www.10news.com/news/local-news/ice-detains-chula-vista-parents-after-school-drop-off-leaving-2-children-in-care-of-family-friend"},{"d":"2026-01-28","n":"Hallie Q. Brown Community Center","c":"St. Paul","s":"MN","x":"ICE detained a volunteer community food delivery driver in parking lot of community center.","t":["Essential Services"],"u":"https://www.twincities.com/2026/01/28/st-paul-activist-thao-xiong-taken-by-ice-at-hallie-q-brown-center/"},{"d":"2026-01-29","n":"North Hills United Methodist Church","c":"Los Angeles","s":"CA","x":"A volunteer who was serving food in the congregation's parking lot was abducted by federal agents in broad daylight.","t":["Religious Site","Essential Services"],"u":"https://www.cbsnews.com/losangeles/news/methodist-church-in-los-angeles-says-ice-arrested-member-during-a-food-distribution-event/"},{"d":"2026-01-29","n":"Richfield Middle School Bus Route","c":"Richfield","s":"MN","x":"Federal agents present on school bus route.","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-30","n":"Rahway Area School","c":"Rahway","s":"NJ","x":"Father detained just outside school just after dropping off children","t":["School"],"u":"https://www.univision.com/local/tampa-wvea/ice-detiene-a-padre-peruano-sin-antecedentes-tras-dejar-a-sus-hijos-en-la-escuela-en-nueva-jersey"},{"d":"2026-01-31","n":"Fridley School parking lot","c":"Minneapolis","s":"MN","x":"ICE staged enforcement operations in multiple school building parking lots (1/2)","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-01-31","n":"Fridley School parking lot","c":"Minneapolis","s":"MN","x":"ICE staged enforcement operations in multiple school building parking lots (2/2)","t":["School"],"u":"https://democracyforward.org/wp-content/uploads/2026/02/Fridley-et-al.-v.-Noem-et-al.-FILED-STAMPED-COMPLAINT-2-4-26.pdf"},{"d":"2026-02-06","n":"Mayra's Spanish Daycare and Preschool","c":"Boise","s":"ID","x":"Father detained after dropping off child at preschool.","t":["School"],"u":"https://www.ktvb.com/article/news/local/father-detained-by-ice-dropping-child-off-idaho-daycare/277-dfaaab27-4831-42f5-a84d-7ee2da9df201"},{"d":"2026-02-06","n":"Los Angeles Medical Center (Vernon & Central)","c":"Los Angeles","s":"CA","x":"Pregnant woman detained after exiting medical center.","t":["Medical Facility"],"u":"https://www.foxla.com/news/la-pregnant-woman-detained-deported-nicaragua-family-says"},{"d":"2026-02-09","n":"Bellingham Public Library","c":"Bellingham","s":"WA","x":"Immigration officers detain a man outside of public library near the children's section.","t":["Essential Services"],"u":"https://www.cascadiadaily.com/2026/feb/10/federal-agents-detain-man-in-front-of-bellingham-public-library-monday/"},{"d":"2026-02-12","n":"Lindenwold Public Schools bus stop","c":"Lindenwold","s":"NJ","x":"\"We were all scared,\" says child who ran as ICE operation unfolded near NJ school bus stop.","t":["School"],"u":"https://www.cbsnews.com/news/new-jersey-ice-operation-lindenwold-10-year-old-recounts-fleeing/"},{"d":"2026-02-13","n":"Olathe Boys & Girls Club","c":"Olathe","s":"KS","x":"4-5 ICE agents in tactical gear peer through windows of Boys & Girls Club","t":["Essential Services"],"u":"https://www.kmbc.com/article/olathe-neighbors-report-ice-activity-boys-girls-club/70351764"},{"d":"2026-02-15","n":"Iglesia Cristiana Dios de Amor","c":"Union City","s":"NJ","x":"ICE arrests two active church members just outside the church.","t":["Religious Site"],"u":"https://abc7ny.com/post/nj-leaders-community-concerned-ice-agents-arrest-2-outside-church-union-city/18608621/"},{"d":"2026-02-26","n":"Columbia University building","c":"New York City","s":"NY","x":"Columbia student arrested by five plain-clothes ICE agents in a university building.","t":["School"],"u":"https://www.nytimes.com/2026/02/26/nyregion/columbia-university-ice-student.html"},{"d":"2026-02-27","n":"University of Kansas Campus","c":"Lawrence","s":"KS","x":"ICE detains at least one on KU campus, protests ensue.","t":["School"],"u":"https://www.kansascity.com/news/local/article314866318.html"},{"d":"2026-03-09","n":"WIC Supplemental Food Program Office","c":"Charlotte","s":"NC","x":"'Where's my dad?' Girls ask after ICE arrests man outside Charlotte Health Office","t":["Medical Facility","Essential Services"],"u":"https://www.charlotteobserver.com/news/local/article315261310.html"},{"d":"2026-04-03","n":"West Kittaning Driver's Licensing Center","c":"Kittanning","s":"PA","x":"ICE arrest over 10 people outside driver's licensing center.","t":["Essential Services"],"u":"https://www.foxnews.com/politics/ice-arrests-13-after-tip-truck-drivers-pennsylvania-dmv-sparks-chaotic-scene.print"},{"d":"2026-04-15","n":"Western Hills University High School","c":"Cincinnati","s":"OH","x":"Local police, claiming to work for ICE visit several schools in Cincinnati","t":["School"],"u":"https://www.wosu.org/2026-04-16/village-gratis-officers-ice-cps-schools-students"},{"d":"2026-04-15","n":"Roberts Academy","c":"Cincinnati","s":"OH","x":"Local police, claiming to work for ICE visit several schools in Cincinnati","t":["School"],"u":"https://www.wosu.org/2026-04-16/village-gratis-officers-ice-cps-schools-students"},{"d":"2026-04-15","n":"Rees E. Price Academy","c":"Cincinnati","s":"OH","x":"Local police, claiming to work for ICE visit several schools in Cincinnati","t":["School"],"u":"https://www.wosu.org/2026-04-16/village-gratis-officers-ice-cps-schools-students"},{"d":"2026-04-15","n":"Mercy Center","c":"Asbury Park","s":"NJ","x":"ICE arrest individual near social services center -- clients leave in fear.","t":["Essential Services"],"u":"https://nj1015.com/monmouth-county-ice-arrest/"},{"d":"2026-04-21","n":"Hancock High School bus stop","c":"Diamondhead","s":"MS","x":"Brothers taken by ICE while waiting for school bus.","t":["School"],"u":"https://www.mississippifreepress.org/max-and-israel-makoka-were-waiting-for-a-hancock-high-school-bus-ice-took-the-brothers-instead/"},{"d":"2026-04-27","n":"Alamo Heights School bus stop","c":"Alamo Heights","s":"TX","x":"Mother and two children detained at bus stop.","t":["School"],"u":"https://www.kiiitv.com/article/news/local/ice-arrest-mother-children-bus-stop-alamo-heights-community-san-antonio-texas/273-89414da9-268d-4ba0-be45-f5e3dd4e59c4"},{"d":"2026-05-02","n":"Wyckoff Heights Medical Center (Bushwick)","c":"New York City","s":"NY","x":"ICE forcibly remove man brought to hospital for treatment; 8-9 additional people arrested in protests","t":["Medical Facility"],"u":"https://pix11.com/news/local-news/ice-arrest-outside-brooklyn-hospital-sparks-protests-multiple-arrests-in-bushwick/amp/"},{"d":"2026-05-05","n":"Hilltop Community Children's Center","c":"Pittsburgh","s":"PA","x":"Workers detained by masked agents right across the street from Children's Center","t":["School"],"u":"https://www.wtae.com/article/employees-detained-masked-agents-pittsburgh-apparent-ice-raid/71222229"},{"d":"2026-05-13","n":"Cathedral City High School","c":"Cathedral City","s":"CA","x":"High School notified families and staff that immigration enforcement activity had been confirmed near campus.","t":["School"],"u":"https://www.usatoday.com/story/news/politics/immigration/2026/05/13/ice-border-patrol-immigration-enforcement-palm-springs-coachella-valley/90069735007/"},{"d":"2026-05-15","n":"Bridgeport school bus stop","c":"Bridgeport","s":"CT","x":"Father detained by ICE while waiting in car with 16-year-old son for the school bus.","t":["School"],"u":"https://www.ctpublic.org/2026-05-20/ice-detiene-a-padre-rumbo-a-la-escuela-con-su-hijo-en-bridgeport-pienso-en-los-ninos-en-el-autobus"},{"d":"2026-05-26","n":"Cecil Shamley School","c":"Tempe","s":"AZ","x":"Mother and son detained by ICE near school grounds; school events disrupted.","t":["School"],"u":"https://ktar.com/immigration/ice-tempe-school-mother-son/5873871/"},{"d":"2026-05-26","n":"James Street K-8","c":"Fair Haven","s":"CT","x":"ICE agent stops family en route to school, tells father to wait for officials outside school grounds.","t":["School"],"u":"https://ctmirror.org/2026/05/26/new-haven-dad-seeks-refuge-from-ice-at-school/"},{"d":"2026-05-28","n":"University Baptist Church","c":"Minneapolis","s":"MN","x":"Undercover ICE agent enters church, films attendees.","t":["Religious Site"],"u":"https://www.mprnews.org/story/2026/08/20/church-group-says-ice-surveillance-operation-violated-order-banning-agents-from-property"},{"d":"2026-06-10","n":"Ayuda Office","c":"Washington","s":"DC","x":"ICE and HHS raid three legal aid nonprofits representing unaccompanied immigrant children","t":["Essential Services"],"u":"https://apnews.com/article/border-immigration-children-legal-services-homeland-security-investigations-035cd451ecc8449ad0919a02dc141555"},{"d":"2026-06-10","n":"Amica Center for Immigrant Rights","c":"Washington","s":"DC","x":"ICE and HHS raid three legal aid nonprofits representing unaccompanied immigrant children","t":["Essential Services"],"u":"https://apnews.com/article/border-immigration-children-legal-services-homeland-security-investigations-035cd451ecc8449ad0919a02dc141555"},{"d":"2026-06-10","n":"Kids in Need of Defense","c":"Washington","s":"DC","x":"ICE and HHS raid three legal aid nonprofits representing unaccompanied immigrant children","t":["Essential Services"],"u":"https://apnews.com/article/border-immigration-children-legal-services-homeland-security-investigations-035cd451ecc8449ad0919a02dc141555"},{"d":"2026-06-11","n":"Commodore John Rodgers Elementary and Middle School","c":"Baltimore","s":"MD","x":"ICE chases family onto school grounds, detains parents in view of young children.","t":["School"],"u":"https://www.msn.com/en-us/news/us/immigration-agents-detain-2-people-on-school-grounds-in-baltimore-sparking-backlash/ar-AA25raQ3"},{"d":"2026-06-22","n":"CommUnityCare North Central Health Center","c":"Austin","s":"TX","x":"Woman detained by ICE in the health center parking lot after a doctor's appointment.","t":["Medical Facility"],"u":"https://www.kxan.com/news/local/austin/community-care-looking-at-options-after-woman-detained-by-ice-outside-of-clinic/amp/"},{"d":"2026-06-28","n":"Our Lady of Sorrows Church","c":"McAllen","s":"TX","x":"Nun detained by ICE while walking to Sunday Mass in her habit; released after congressional intervention","t":["Religious Site"],"u":"https://www.nbcdfw.com/news/local/texas-news/ice-releases-texas-nun/4042591/"},{"d":"2026-07-06","n":"Sentara Belle Harbour Hospital","c":"Suffolk","s":"VA","x":"Man tackled and punched by ICE near hospital grounds.","t":["Medical Facility"],"u":"https://www.wtvr.com/news/local-news/victor-alfredo-perez-martin-arrest-july-14-2026"},{"d":"2026-07-08","n":"New Hope Lutheran Church","c":"Agoura Hills","s":"CA","x":"ICE chase man onto church property and arrest him in the parking lot, violating court injunction.","t":["Religious Site"],"u":"https://publicwitness.wordandway.org/p/dhs-admits-it-doesnt-know-how-many"},{"d":"2026-07-14","n":"Brookdale University Hospital","c":"Brooklyn","s":"NY","x":"ICE agents bring injured man into ER, block hospital entrances.","t":["Medical Facility"],"u":"https://www.amny.com/news/brooklyn-ice-agents-detainee-injured-er-07142026/"},{"d":"2026-07-29","n":"Suzuki School Daycare","c":"Atlanta","s":"GA","x":"ICE agents followed a daycare employee onto school grounds to question him.","t":["School"],"u":"https://www.wsbtv.com/news/local/atlanta/ice-agents-stop-worker-daycare-no-arrests-made/UHBIXGIKUZGNVJJGJOORBYPV3E/"},{"d":"2026-07-29","n":"Churchill area church","c":"San Antonio","s":"TX","x":"ICE detained a Churchill High student and father on the way to church","t":["Religious Site"],"u":"https://www.msn.com/en-us/news/other/castro-says-ice-detained-churchill-high-student-and-father-as-asylum-case-continues/ar-AA291pZv"},{"d":"2026-08-02","n":"New York Presybterian Hospital","c":"New York City","s":"NY","x":"Masked agents insist on staying with a man in ER, block ambulance bay with their vehicle.","t":["Medical Facility"],"u":"https://www.amny.com/immigration/ice-detention-lower-manhattan-hospital/"},{"d":"2026-08-10","n":"Benjamin Harrison Elementary School","c":"East Chicago","s":"IN","x":"Agents detain a man directly across the street from an elementary school on the first day of school.","t":["School"],"u":"https://www.fox32chicago.com/news/ice-activity-east-chicago-draws-concern-after-two-arrests-near-school-first-day"},{"d":"2026-08-13","n":"Lake Worth Beach area church","c":"Lake Worth Beach","s":"FL","x":"Border Patrol agents pull over family just after they left Sunday mass, detaining both parents and leaving five children to fend for themselves.","t":["Religious Site"],"u":"https://cbs12.com/news/local/5-children-watch-as-parents-are-detained-by-border-patrol-in-lake-worth-beach-us-border-patrol-guatemalan-maya-center-immigration-florida-news"},{"d":"2026-08-19","n":"La Familia Health","c":"Santa Fe","s":"NM","x":"ICE arrest man as he was taking his daughter to a doctor's appointment","t":["Medical Facility"],"u":"https://www.kob.com/news/4-investigates/ice-arrest-outside-santa-fe-health-clinic-sparks-community-concern/"},{"d":"2026-08-20","n":"HCA Florida Poiciana Hospital","c":"Poinciana","s":"FL","x":"Agents arrest mother and daughter at hospital immediately after receiving treatment.","t":["Medical Facility"],"u":"https://www.newsweek.com/ice-arrest-mom-daughter-hospital-vehicle-smashes-car-12358503"},{"d":"2026-08-26","n":"Danbury school bus stop","c":"Danbury","s":"CT","x":"ICE agents wait for father to drop off children off at bus stop before detaining them.","t":["School"],"u":"https://www.ctinsider.com/news/article/danbury-ice-school-bus-stop-arrest-habeas-petition-22433385.php"},{"d":"2026-08-26","n":"Multiple Danbury bus stops","c":"Danbury","s":"CT","x":"Advocacy groups note ICE circling \"multiple\" school bus stops in the area","t":["School"],"u":"https://www.newsweek.com/ice-accused-of-arresting-parents-at-school-bus-stops-12373461"},{"d":"2026-08-27","n":"Bear Gulch Fire Crew staging area","c":"Lake Cushman","s":"WA","x":"Border Patrol detains two firefighters about a mile from the fire line, delays crews for hours checking ID.","t":["Disaster/Emergency"],"u":"https://www.opb.org/article/2025/08/28/firefighters-arrested-washington-border-patrol/"},{"d":"2026-09-02","n":"Geisinger Medical Center","c":"Danville","s":"PA","x":"ICE arrested 10 construction workers very near hospital","t":["Medical Facility"],"u":"https://www.ibtimes.co.uk/ice-arrests-near-pennsylvania-hospital-healthcare-concerns-1822619"},{"d":"2026-09-03","n":"Ossining High School","c":"Ossining","s":"NY","x":"Man detained by immigration agents near high school and during a wake for a teen killed in a crash","t":["School","Essential Services"],"u":"https://westchester.news12.com/ice-detains-man-at-wake-for-ossining-teen-killed-in-crash"},{"d":"2026-09-04","n":"General Hart playground","c":"Woodside","s":"NY","x":"Federal agents spotted conducting arrests near playground in the presence of children.","t":["School"],"u":"https://queenseagle.com/all/2026/9/4/ice-spotted-making-arrests-near-woodside-playground-angering-officials"},{"d":"2026-09-04","n":"Woodside Mobile Food Pantry","c":"Woodside","s":"NY","x":"ICE stakes out soup kitchen and arrests one individual waiting for food.","t":["Essential Services"],"u":"https://queenseagle.com/all/2026/9/4/ice-spotted-making-arrests-near-woodside-playground-angering-officials"},{"d":"2026-09-08","n":"Geisinger Medical Center","c":"Danville","s":"PA","x":"ICE returned to same hospital to conduct raid on construction workers nearby","t":["Medical Facility"],"u":"https://www.ibtimes.co.uk/ice-arrests-near-pennsylvania-hospital-healthcare-concerns-1822619"},{"d":"2026-09-08","n":"San Diego City College","c":"San Diego","s":"CA","x":"ICE arrested a college student near campus, and chased a passenger onto campus","t":["School"],"u":"https://www.sdccd.edu/departments/communications/newscenter/articles/2026/sdccd-statement-ICE-action-at-san-diego-city-college.aspx"},{"d":"2026-09-09","n":"John Marshall Elementary","c":"Chollas Creek","s":"CA","x":"Two Haitian parents were detained immediately after dropping off their children at elementary school.","t":["School"],"u":"https://www.10news.com/news/local-news/ice-arrests-parents-of-2-young-children-near-john-marshall-elementary-school-in-chollas-creek"},{"d":"2026-09-11","n":"Croton-on-Hudson School bus stop","c":"Croton-on-Hudson","s":"NY","x":"ICE conducts immigration operation near bus stop on the morning of a school day","t":["School"],"u":"https://midhudsonnews.com/2026/09/14/mayor-blasts-ice-for-conducting-immigration-enforcement-near-bus-stop-on-school-day/"},{"d":"2026-09-14","n":"Charles H. Bullock Elementary","c":"Montclair","s":"NJ","x":"ICE agents smash window and arrest four people just a block away from elementary school","t":["School"],"u":"https://montclairlocal.news/2026/09/ice-detains-four-in-montclair-as-agents-smash-truck-window-residents-say/"},{"d":"2026-09-14","n":"Santo Livas Elementary School","c":"Alamo","s":"TX","x":"ICE agents attack two U.S. citizen minors just outside of elementary school. The students were on their way to enlist in the marines.","t":["School"],"u":"https://newrepublic.com/post/215393/ice-attacks-us-citizen-minors-enlist-marines"},{"d":"2026-09-18","n":"North Park Head Start","c":"San Diego","s":"CA","x":"Haitian father detained by ICE minutes after dropping toddler off at Head Start daycare.","t":["School"],"u":"https://www.wrdw.com/2026/09/18/father-detained-by-ice-minutes-after-dropping-toddler-off-daycare/"},{"d":"2026-09-22","n":"St. Margaret's Roman Catholic Church","c":"Morristown","s":"NJ","x":"Priest witnesses ICE agents chase and detain more than 4 people just outside the church during 8 a.m. Mass.","t":["Religious Site"],"u":"https://morristowngreen.com/2026/09/23/priest-witnesses-ice-arrests-unfold-outside-morristown-church/"},{"d":"2026-09-25","n":"Norristown bus stop","c":"Norristown","s":"PA","x":"ICE arrests three people in front of children waiting for a school bus.","t":["School"],"u":"https://whyy.org/articles/norristown-ice-protest-immigration/"},{"d":"2026-09-25","n":"Hamilton Elementary","c":"City Heights","s":"CA","x":"Agents detain individual no more than 100 feet from school entrance while before-school care was going on.","t":["School"],"u":"https://edsource.org/2026/ice-immigration-arrests-san-diego-schools/766807?amp=1"},{"d":"2026-10-01","n":"North Austin bus stop","c":"Austin","s":"TX","x":"ICE detains mother at bus stop, 9-year-old son left crying","t":["School"],"u":"https://www.fox7austin.com/news/ice-viral-bus-stop-arrest-austin-texas"},{"d":"2026-10-01","n":"Riverside County Schools","c":"Corona","s":"CA","x":"TODEC Legal Center reports five separate incidents near Riverside area schools and education centers in October 2026 (1/5)","t":["School"],"u":"https://www.mundonow.com/en/ice-arrests-near-corona-schools-40-detained-parents-fear-picking-up-children/"},{"d":"2026-10-01","n":"Riverside County Schools","c":"Corona","s":"CA","x":"TODEC Legal Center reports five separate incidents near Riverside area schools and education centers in October 2026 (2/5)","t":["School"],"u":"https://www.mundonow.com/en/ice-arrests-near-corona-schools-40-detained-parents-fear-picking-up-children/"},{"d":"2026-10-01","n":"Riverside County Schools","c":"Corona","s":"CA","x":"TODEC Legal Center reports five separate incidents near Riverside area schools and education centers in October 2026 (3/5)","t":["School"],"u":"https://www.mundonow.com/en/ice-arrests-near-corona-schools-40-detained-parents-fear-picking-up-children/"},{"d":"2026-10-01","n":"Riverside County Schools","c":"Corona","s":"CA","x":"TODEC Legal Center reports five separate incidents near Riverside area schools and education centers in October 2026 (4/5)","t":["School"],"u":"https://www.mundonow.com/en/ice-arrests-near-corona-schools-40-detained-parents-fear-picking-up-children/"},{"d":"2026-10-03","n":"P.S. 280","c":"Jackson Heights","s":"NY","x":"Six ICE agents in plain clothes stage operations in parking lot of Queens public school.","t":["School"],"u":"https://citylimits.org/ice-agents-spotted-at-leased-public-schools-parking-lot-in-jackson-heights-alarming-community-members/"},{"d":"2026-10-05","n":"Allan Hancock College","c":"Santa Maria","s":"CA","x":"ICE arrest father of five on community college campus as he drops his daughter off.","t":["School"],"u":"https://www.santamariasun.com/news-2/state-and-local-leaders-condemn-ice-arrest-on-hancock-campus/"},{"d":"2026-10-07","n":"Century High School","c":"Hillsboro","s":"OR","x":"ICE agents break driver's window just outside of high school.","t":["School"],"u":"https://www.opb.org/article/2026/10/07/ice-portland-immigration-enforcement-spike-metro/"},{"d":"2026-10-10","n":"Elementary School near UIC Campus","c":"Chicago","s":"IL","x":"ICE agents arrest mother and another woman in front of elementary school, near UIC campus.","t":["School"],"u":"https://www.cbsnews.com/chicago/news/women-arrested-ice-agents-west-side/"},{"d":"2026-10-13","n":"Santa Ana College School of Continuing Education","c":"Santa Ana","s":"CA","x":"ICE agents brandish a taser and arrest father just after he drops daughter off at school.","t":["School"],"u":"https://www.univision.com/local/los-angeles-kmex/ice-arresta-a-padre-hispano-al-dejar-a-su-hija-en-la-escuela-video"},{"d":"2026-10-16","n":"Wilma Chan Highland Hospital","c":"Emeryville","s":"CA","x":"ICE break man's ribs in arrest, agents attempt to direct medical treatment and deny counsel while in hospital.","t":["Medical Facility"],"u":"https://www.kqed.org/news/12105980/oakland-immigration-arrest-raises-questions-about-ice-free-zones-training-at-hospitals"},{"d":"2026-10-19","n":"North Bergen High School","c":"Bergen","s":"NJ","x":"Masked ICE agents question 18-year-old steps from high school.","t":["School"],"u":"https://bronx.news12.com/north-bergen-officials-condemn-reported-ice-activity-near-school"},{"d":"2026-10-20","n":"Stanton Middle School","c":"Stanton","s":"DE","x":"ICE agent entered campus but was turned away, subsequently arrests parent just across the street.","t":["School"],"u":"https://spotlightdelaware.org/2026/10/21/ice-agent-enters-campus-at-delaware-middle-school/"},{"d":"2026-10-20","n":"Hulsing Elementary School","c":"Canton","s":"MI","x":"School forced to shelter-in-place for over an hour due to ICE activity near the school.","t":["School"],"u":"https://www.wxyz.com/news/ice-enforcement-prompts-shelter-in-place-at-canton-elementary-school"},{"d":"2026-10-21","n":"Santa Maria High School","c":"Santa Maria","s":"CA","x":"ICE agents tackle special-needs U.S. citizen student on his way to high school.","t":["School"],"u":"https://www.independent.com/2026/10/23/ice-detains-special-needs-student-u-s-citizen-near-santa-maria-high-school/"},{"d":"2026-10-24","n":"Home Gardens Academy","c":"Corona","s":"CA","x":"ICE detains multiple people near the school, in view of students (5/5 incidents identified by TODEC legal center)","t":["School"],"u":"https://laopinion.com/2026/10/25/ice-habria-detenido-a-40-personas-cerca-de-escuela-del-condado-de-riverside/"},{"d":"2026-10-24","n":"San Antonio de Padua Parish","c":"Rio Piedras","s":"PR","x":"Armed ICE agents enter church grounds chasing two individuals as 15 parishioners wait to go to confession.","t":["Religious Site"],"u":"https://pasquines.us/2026/11/12/ice-rio-piedras-parish-students-puerto-rico-schools-bill/"},{"d":"2026-11-05","n":"Central Park School for Children","c":"Durham","s":"NC","x":"Immigration officers in unmarked cars arrest woman across the street from nearby school, disrupting school programming.","t":["School"],"u":"https://indyweek.com/news/politics/immigration/ice-arrests-triangle-november-2026/"},{"d":"2026-11-06","n":"Adventist Health White Memorial Medical Center","c":"Boyle Heights","s":"CA","x":"ICE insisted on being present during medical operations; diverted ambulances for two hours.","t":["Medical Facility"],"u":"https://laist.com/news/politics/ice-detains-two-u-s-citizens-protesting-outside-white-memorial-hospital-rapid-response-groups-say"}];
 
-// Helper: truncate long descriptions
-function truncate(s, max) {
-  if (!s || s.length <= max) return s;
-  return s.slice(0, max).replace(/\s+\S*$/, '') + '…';
-}
+const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",PR:"Puerto Rico",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+const TYPE_CLASS = {"School":"tag-school","Religious Site":"tag-religious","Medical Facility":"tag-medical","Essential Services":"tag-essential","Disaster/Emergency":"tag-disaster"};
+const PAGE = 30;
+let shown = PAGE, current = [];
 
-// Helper: clean source display domain
-function srcDomain(url) {
-  try { return new URL(url).hostname.replace('www.',''); } catch(e) { return 'source'; }
-}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'source'; } };
 
-// ── DATA ─────────────────────────────────────────────────────────────────────
-// [date, name, city, state, description, type, source, lat, lon]
-const RAW = [
-  ["2026-01-29","North Hills UMC","Los Angeles","CA","A volunteer who was serving food in the congregations parking lot was abducted in broad day light","Religious Site","https://www.cbsnews.com/losangeles/news/methodist-church-in-los-angeles-says-ice-arrested-member-during-a-food-distribution-event/","",34.23268,-118.46896],
-  ["2026-02-27","San Diego Federal Building","San Diego","CA","Volunteer immigration court observers were kicked out of San Diego’s federal building Thursday and Friday, with some being detained and issued a citation.","Court House","https://www.nbcsandiego.com/news/local/san-diego-immigration-court-volunteers-detained-cited/3987780/","",32.71754,-117.16594],
-  ["2026-01-04","St. Gabriel the Archangel Catholic Church","Hopkins","MN","ICE surveilled the Church during Mass, impeding parishioners' free exercise of religion, as people are now afraid to attend church. Attendance cut by half due to fear of being detained.","Religious Site","https://www.ewtnnews.com/world/us/minnesota-ice-catholic-church?utm_source=chatgpt.com","",44.93026,-93.41789],
-  ["2025-12-02","Staten Island Food Pantry","Staten Island","NY","ICE present near food pantry","Food Pantry","https://www.silive.com/news/2025/12/ice-presence-near-staten-island-food-pantries-what-community-leaders-are-doing.html","",40.6132,-74.1496],
-  ["2025-11-18","Good Shepard Church","Charlotte","NC","Border Patrol seen outside church","Religious Site","https://www.wcnc.com/article/news/politics/immigration-news/border-patrol-arrest-outside-church/275-fdd384f6-b730-4be1-81c4-bea7e24c97c2","",35.11637,-80.96358],
-  ["2025-11-15","Iglesia Pentecostal Casa de Dios","Charlotte","NC","About 20 members of the church were doing yard work when ICE arrived. Agents took one man away whose wife and child were inside the church and attempted to arrest others.","Religious Site","https://www.charlotteobserver.com/news/politics-government/article312932422.html","",35.2047,-80.75748],
-  ["2025-09-16","UCLA Emergency Room","Los Angeles","CA","The nurse said that an ICE agent – wearing a mask, sunglasses and hat without any clear identification – brought a woman already in custody to the hospital. The patient was screaming and trying to get off the gurney, and when Sposito tried to assess her, the agent blocked her and told her not to touch the patient.","Hospital/Medical Services","https://www.theguardian.com/us-news/2025/sep/16/california-ice-hospitals-patient-care","",34.06822,-118.4464],
-  ["2025-08-29","DC Black Congregations","Washington","DC","ICE and Federal Enforcement in driving into church parking lots, not detaining people, but creating fear","Religious Site","https://www.christianitytoday.com/2025/08/dc-black-churches-immigration-parking-lot-trump/","",38.90957,-77.02122],
-  ["2025-08-28","Saint Anthony","Falls Church","VA","The pastor of St. Anthony's Church in Falls Church confirmed that 5 people were taken from his church today","Religious Site","","Credible Report",38.85636,-77.13766],
-  ["2025-08-13","Restoration Church","South Portland","ME","Pastor of the church detained after previously calling a friend saying that he was being followed home from work at the church","Religious Site","https://www.christianpost.com/news/congolese-pastor-who-founded-a-maine-church-detained-by-ice.html","",43.63474,-70.22744],
-  ["2025-07-31","Community Bible Church","Jackson","WY","Man detained by ICE in church parking lot","Religious Site","https://www.newsweek.com/man-living-community-26-years-detained-ice-church-parking-lot-2107058","",43.46065,-110.813],
-  ["2025-06-15","St. Michael’s Episcopal Church","Newburg","OR","ICE detains man outside of church","Religious Site","https://www.kgw.com/article/news/politics/national-politics/oregon-man-newberg-ice-detained-moises-sotelo-casas/283-49b5d305-0641-423e-b6ed-dc0b790b851a","",45.30698,-122.96557],
-  ["2025-06-11","Downey Memorial","Downey","CA","ICE in parking lot, confronted by Pastors, still abducted","Religious Site","https://abc7.com/post/downey-pastor-recounts-takedown-man-immigration-officers-church-property/16743743/","",33.95087,-118.12253],
-  ["2025-06-11","Our Lady of Perpetual Help Church","Downey","CA","Immigration sweeps of additional Downy churches","Religious Site","https://www.thedowneypatriot.com/articles/tensions-high-as-immigration-sweeps-reach-downey-churches","",33.94464,-118.13045],
-  ["2025-05-28","Central United Methodist Church","Charlotte","NC","ICE agents engage in immigration enforcement multiple times outside of church during preschool pick up time","Religious Site","https://www.wcnc.com/article/news/local/methodist-church-ice-agents-preschool-pickup-5-28-2025/275-0da22fdc-b8c4-45ac-8219-d6bb03b5a9ea","",35.21381,-80.74483],
-  ["2025-03-18","Welcome House Refugee Ministry","Raleigh","NC","Immigration agents show up at CBF ministry","Religious Site","https://baptistnews.com/article/despite-court-injunction-immigration-agents-show-up-at-cbf-ministry/","",35.87681,-78.62444],
-  ["2025-03-06","Christ Fellowship","Everson","WA","Family torn apart after father arrested outside of church and deported","Religious Site","https://www.kuow.org/stories/washington-family-torn-apart-after-father-arrested-outside-church-and-deported","",48.91982,-122.3225],
-  ["2025-01-26","Fuente de Vida Church","Tucker","GA","Man's ankle bracelet rang in church and he went outside whre ICE was waiting","Religious Site","https://www.decaturish.com/news/brookhaven/report-ice-makes-arrests-in-dekalb-pastor-says-agents-arrested-parishioner/article_d8bd478a-3fb2-5c8c-8744-cb50f740cd86.html","",34.06966,-83.43097],
-  ["2025-07-02","St. Adelaide Parish","San Bernadino","CA","ICE activity reported at site","Religious Site","https://calmatters.org/california-divide/2025/07/ice-targets-immigrants-church-grounds/","",34.12108,-117.20597],
-  ["2025-06-20","Our Lady of Lourdes","Montclaire","CA","ICE acitivty reported at site","Religious Site","","Credible Report",34.06878,-117.68915],
-  ["2025-09-05","Brentwood High School","Brentwood","NY","ICE officials posted near a Long Island High School on the first day of classes insighted fear in teachers, parents, and students. The question was raised of is this going to affect attendance at school, as students may bee too afraid.","School","https://abc7ny.com/post/masked-ice-agents-spotted-long-island-high-school-is-sparking-fears-among-parents-students/17742571/?utm_source=chatgpt.com","",41.28099,-73.19685],
-  ["2025-12-15","New York City Shelter","New York City","NY","On Feb. 20, seven federal agents—wearing face masks, camouflage gear, and bulletproof vests, and carrying firearms—went into a Brooklyn shelter and arrested a 30-year-old Venezuelan resident, according to an incident report and his attorney, Molly Lauterback. Lauterback said her client was detained for immigration-related reasons and had no prior criminal record.","Essential Services","https://gothamist.com/news/ice-enters-nyc-shelters-armed-and-without-judicial-warrants-reports-show","",40.77038,-73.97353],
-  ["2025-10-17","New York City Migrant Shelter","New York City","NY","Two men were arrested upon suspicion of belonging to the Venezuelan gang Tren de Agua. The city has been leasing this facility at whoch they were detained to house migrants since 2022.","Essential Services","https://gothamist.com/news/federal-agents-handcuff-detain-people-outside-midtown-migrant-shelter","",40.68115,-73.9493],
-  ["2025-08-11","Stamford Court House","Stamford","CT","Two men arrested at a courthouse. ICE agents stormed a court bathroom and sprayed the men with papperspray before making the arrest. ICE has not responded to an email requesting a comment on the arrest.","Court House","https://www.ctpublic.org/news/investigative/2025-08-11/ice-arrests-stamford-ct-court","",41.05728,-73.54156],
-  ["2025-04-07","Lillian Street Elementary Schools","Los Angeles","CA","ICE present at elementary school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",33.98652,-118.24058],
-  ["2025-04-07","Russell Elementary School","Los Angeles","CA","ICE present at elementary school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",33.96053,-118.25179],
-  ["2025-06-17","Ruben Salazar High School","Los Angeles","CA","ICE present at high school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",33.9881,-118.09052],
-  ["2025-07-15","Guidepost Montessori School","Portland","OR","ICE present at Montessori school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",45.53535,-122.66196],
-  ["2025-10-16","Thomas Kelly College","Chicago","IL","ICE present at preperatory school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",41.81831,-87.69476],
-  ["2025-08-11","Arleta High School","Los Angeles","CA","ICE present at High School","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",34.25036,-118.4417],
-  ["2025-11-05","Rayito de Sol Spanish Immersion Early Learning Center","Chicago","IL","ICE present at early learning center","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",41.86931,-87.89124],
-  ["2026-01-07","Roosevelt High School","Minneapolis","MN","ICE present at high school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",44.92972,-93.22997],
-  ["2026-01-12","Concord Education Center","Minneapolis","MN","ICE present at education center","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",44.81854,-93.04648],
-  ["2026-01-21","Anpetu Teca Education Center","Minneapolis","MN","ICE present at education center","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",45.00576,-93.18065],
-  ["2026-01-21","Little Canada Elementary School","Minneapolis","MN","ICE present at elementary school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",45.02516,-93.0831],
-  ["2026-01-21","Columbia Heights High School","Minneapolis","MN","ICE present at high school","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",45.05637,-93.23991],
-  ["2026-01-31","Fridley school parking lots","Minneapolis","MN","ICE present outside school parking lots","School","https://www.k12dive.com/news/ice-activity-on-k-12-school-grounds/810648/","",45.08556,-93.26351],
-  ["2025-05-30","Van Nuys Court House","Van Nuys","CA","A hearing on Tuesday at immigration court in Van Nuys, Calif., was supposed to be routine for a young family from Colombia, the first step in what they hoped would be a successful bid for asylum. To their surprise, the judge informed the father, Andres Roballo, that the government wished to dismiss his deportation case. Taken aback, Mr. Roballo hesitated, then responded: “As long as I stay with my family.” Moments later, as they exited the courtroom into a waiting area, Mr. Roballo was encircled by plainclothes federal agents who ushered him into a side room. Other agents guided his shaken wife, Luisa Bernal, and their toddler toward the elevator.","Court House","https://www.nytimes.com/2025/05/30/us/politics/ice-courthouse-arrests.html","",34.20213,-118.46549],
-  ["2025-05-30","Lower Manhattan Court House","New York City","NY","In New York on Wednesday, ICE officers wearing face masks and carrying photographs of migrants they were seeking to arrest waited by the elevators of the courthouses in Lower Manhattan. Outside, protesters tried to block vans carrying detained migrants, leading to the arrests of 23 people","Court House","https://www.nytimes.com/2025/05/30/us/politics/ice-courthouse-arrests.html","",40.72208,-74.00012],
-  ["2025-05-30","Phoenix Court House","Phoenix","AZ","Leandro B. Ferrer, an immigration lawyer, said that ICE officers ambushed him and his clients — two men from Cuba with pending asylum claims — as they left a courthouse in Phoenix. A judge had just granted a request by government lawyers to have their cases dismissed.","Court House","https://www.nytimes.com/2025/05/30/us/politics/ice-courthouse-arrests.html","",33.4497,-112.08074],
-  ["2026-01-26","Douglas County Court House","Omaha","NE","ICE arrests four people at the Douglas County Court House","Court House","https://www.wowt.com/2026/01/27/ice-arrests-four-douglas-county-courthouse-before-hearings/?utm_source=chatgpt.com","",41.25707,-95.93917],
-  ["2025-08-06","Camarena Elementary School","Chula Vista","CA","ICE arrests South Korean mother outside school as families drop off students","School","https://www.kpbs.org/news/border-immigration/2025/08/08/what-we-know-about-ice-arrest-of-a-parent-outside-a-chula-vista-elementary-school","",32.62261,-116.9585],
-  ["2025-08-14","Linda Vista Elementary School","San Diego","CA","ICE arrests father near elementary school while he was waiting to pick up his child","School","https://www.kpbs.org/news/border-immigration/2025/08/15/san-diego-unified-responds-to-ice-arrest-outside-linda-vista-elementary","",32.79341,-117.17329],
-  ["2025-08-20","Park Dale Lane Elementary","Encinitas","CA","Armed men arrested a father outside elementray school while his young daughter watched.","School","https://timesofsandiego.com/politics/2025/08/20/encinitas-elementary-school-ice-arrest/","",33.04708,-117.24228],
-  ["2025-06-01","Laurel Elementary","Oceanside","CA","ICE arrests both parents outside school during student drop off","School","https://inewsource.org/2025/08/06/san-diego-ice-school-arrest-immigration-chula-vista/","",33.20818,-117.37369],
-  ["2025-10-08","Chicago World Language Academy","Chicago","IL","Two DACA recipient sisters were pulled from their vehicle near the school","School","https://ca.news.yahoo.com/examining-claim-video-shows-ice-230000196.html?guccounter=1","",41.87501,-87.66124],
-  ["2025-10-08","Lincoln Elementary","Oak Park","IL","Attorney arrested by ICE outside his child's elementary school","School","https://www.oakpark.com/2025/10/21/oak-park-attorney-detained-by-ice-outside-elementary-school/","",41.86835,-87.79537],
-  ["2025-12-17","Pinehurst Elementary","Salisbury","MD","ICE arrested mother just after she dropped off her daughter at school","School","https://www.wmdt.com/2025/12/eexclusive-ice-arrest-outside-of-pinehurst-elementary-sparks-backlash/","",38.35121,-75.61364],
-  ["2026-01-01","Aquila Elementary School","St. Louis Park","MN","ICE presence reported at the school and across the street","School","https://sahanjournal.com/education/saint-louis-park-aquila-elementary-ice-presence/","",44.94786,-93.38655],
-  ["2026-02-15","Iglesia Cristiana Dios de Amor","Union City","NJ","ICE arrests two active church members just outside the church","Religious Site","https://abc7ny.com/post/nj-leaders-community-concerned-ice-agents-arrest-2-outside-church-union-city/18608621/","",40.76426,-74.03407],
-  ["2025-11-01","Our Lady of Guadalupe Catholic Church","Charlotte","NC","Church reduced all activities other than Mass after DHS agents visited grounds over the weekend","Religious Site","https://www.ncronline.org/news/ice-descends-charlotte-faith-leaders-draw-other-cities-actions-aid-immigrants","",35.24722,-80.92982],
-  ["2025-07-01","Glendale Memorial Hospital","Glendale","CA","Federal agents sat guard in the hospital lobby for two weeks after a detainee had a medical emergency.","Hospital/Medical Services","https://kffhealthnews.org/news/article/ice-immigrants-hospitals-detained-california-privacy-rights/","",34.12826,-118.2571],
-  ["2025-08-01","NIH Clinical Center","Bethesda","MD","ICE detained a woman seeking medical care at the hospital.","Hospital/Medical Services","https://www.washingtonpost.com/health/2025/08/08/nih-clinical-center-ice-arrest/","",39.00209,-77.10445],
-  ["2025-07-29","John Muir Medical Center","Concord","CA","ICE shows up at California hospital with no clarity about rules or potential impact on staff","Hospital/Medical Services","https://calmatters.org/health/2025/08/immigration-hospitals-workers-fear/","",37.98353,-122.03357],
-  ["2026-01-08","Hennepin County Medical Center","Minneapolis","MN","Individual hospitalized after ICE arrest, and agents refuse to leave hospital. Separate reports note ICE agents entering hospital to conduct arrests","Hospital/Medical Services","https://www.cbsnews.com/minnesota/news/hcmc-hennepin-healthcare-ice-patient-handcuffed/","",44.88681,-93.28851],
-  ["2025-03-27","Boston Municipal Court","Boston","MA","Defendent immediately arrested by ICE before end of trial","Court House","https://www.cnn.com/2025/05/06/us/ice-courthouse-arrests-public-safety","",42.36322,-71.06156],
-  ["2025-05-01","Hyattsville Immigrant Court","Hyattsville","MD","Migrant arrested in the hallway of the court house","Court House","https://www.cnn.com/2025/06/02/politics/ice-arrests-migrants-courthouse","",38.9697,-76.95157],
-  ["2025-05-01","Baltimore Immigration Court","Baltimore","MD","Migrant with no criminal record arrested outside Baltimore Immigration Court","Court House","https://www.cnn.com/2025/06/02/politics/ice-arrests-migrants-courthouse","",39.28826,-76.61686],
-  ["2025-05-01","Minnesota Immigration Court","Fort Snelling","MN","Individual arrested steps outside his first immigration court hearing.","Court House","https://www.npr.org/2025/06/12/nx-s1-5409403/trump-immigration-courts-arrests","",44.89404,-93.19566],
-  ["2025-11-06","San Francisco Immigration Court","San Francisco","CA","One asylum seeker detained","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-10-02","San Francisco Immigration Court","San Francisco","CA","Five asylum seekers detained","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-26","San Francisco Immigration Court","San Francisco","CA","Seven people arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-19","San Francisco Immigration Court","San Francisco","CA","Five asylum seekers arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-18","San Francisco Immigration Court","San Francisco","CA","Seven people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-12","San Francisco Immigration Court","San Francisco","CA","Eight people were arrested, the largest single-court arrest in S.F.","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-05","San Francisco Immigration Court","San Francisco","CA","Three people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-09-04","San Francisco Immigration Court","San Francisco","CA","Five asylum seekers were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-08-28","San Francisco Immigration Court","San Francisco","CA","Seven people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-08-28","San Francisco Immigration Court","San Francisco","CA","Six people were arrested after court","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-08-20","San Francisco Immigration Court","San Francisco","CA","one person was arrested, ICE agents pepper-sprayed protesters trying to stop the arrest","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-30","San Francisco Immigration Court","San Francisco","CA","Every single adult in court without a child was arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-30","San Francisco Immigration Court","San Francisco","CA","A Peruvian asylum seeker was detained by ICE at a check in","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-30","San Francisco Immigration Court","San Francisco","CA","Three people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-24","San Francisco Immigration Court","San Francisco","CA","Three people were arrested when leaving routine court hearings, including a man who a judge had said could be mentally impaired","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-08","San Francisco Immigration Court","San Francisco","CA","At least one person was arrested as ICE clashed with protesters","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-07","San Francisco Immigration Court","San Francisco","CA","Two people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-07-02","San Francisco Immigration Court","San Francisco","CA","Two people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-06-25","San Francisco Immigration Court","San Francisco","CA","Two people were detained","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-06-10","San Francisco Immigration Court","San Francisco","CA","At least four people were arrested","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-05-27","San Francisco Immigration Court","San Francisco","CA","At least four people were detained","Court House","https://missionlocal.org/2025/06/sf-ice-arrests-tracker/","",37.79044,-122.40197],
-  ["2025-11-21","East Boston District Court","East Boston","MA","ICE shackles migrant in immigration court","Court House","https://www.wbur.org/news/2025/12/16/ice-courthouses-arrest-massachusetts","",42.37111,-71.03885],
-  ["2025-09-01","Lynn District Court","Lynn","MA","Man detained after appearing for minor civil infraction","Court House","https://www.wgbh.org/news/local/2026-03-17/there-were-over-600-ice-arrests-in-mass-courthouses-last-year-heres-where-they-occurred","",42.46558,-70.94984],
-  ["2026-01-01","Hallie Q. Brown Community Center","St Paul","MN","ICE detained a volunteer community food delivery driver","Essential Services","https://www.twincities.com/2026/01/28/st-paul-activist-thao-xiong-taken-by-ice-at-hallie-q-brown-center/","",44.94948,-93.12291],
-  ["2025-09-25","26 Federal Plaza Courthouse","New York City","NY","ICE agent pushes woman to the floor in immigration courthouse","Court House","https://www.nytimes.com/2025/09/25/nyregion/ice-push-woman-nyc.html","",40.71594,-74.00373],
-  ["2025-09-12","Small World Learning Center","Franklin Park","IL","Father shot dead less than a minute after dropping his 3-year old off from day care","School","https://www.washingtonpost.com/immigration/2025/09/28/ice-officers-chicago-shooting-dhs-video/","",41.93028,-87.86277],
-  ["2025-10-14","Funston Elementary School","Chicago","IL","ICE releases tear gas outside elementary school","School","https://theintercept.com/2025/10/19/chicago-schools-ice-national-guard-trump/","",41.9683,-87.77],
-  ["2026-02-06","Mayra's Spanish Daycare and Preschool","Boise","ID","Father detained after dropping off child at daycare","School","https://www.ktvb.com/article/news/local/father-detained-by-ice-dropping-child-off-idaho-daycare/277-dfaaab27-4831-42f5-a84d-7ee2da9df201","",43.60043,-116.26106],
-  ["2025-12-29","Ridgedale Service Center","Minnetonka","MN","ICE announces names of people arrested outside courtrooms at Ridgedale Service Center","Court House","https://www.kare11.com/article/news/local/ice-announces-names-of-people-arrested-outside-courtrooms-at-ridgedale-service-center/89-9440cf5d-da4f-490e-ab26-7404bea3b320","",45.18978,-93.55822],
-  ["2026-04-09","San Bernadino County Superior Court","San Bernadino","CA","Three men taken into custody outside court house","Court House","https://www.msn.com/en-us/news/us/ice-detains-three-men-outside-socal-courthouse-raising-concerns-for-local-immigration-advocates/ar-AA20CFIk?ocid=BingNewsVerp","",34.10426,-117.2885],
-  ["2026-01-27","Ypsilanti Community Schools","Ypsilanti","MI","Parents taken into custody near school bus drop-off spot","School","https://www.cbsnews.com/detroit/news/ypsilanti-parents-detained-by-ice-near-school-bus-stop/","",42.24173,-83.61293],
-  ["2026-02-13","Olathe Boys & Girls Club","Olathe","KS","ICE activity near Boys & Girls Club","Essential Services","https://www.kmbc.com/article/olathe-neighbors-report-ice-activity-boys-girls-club/70351764","",38.87447,-94.81523],
-  ["2025-09-11","Talbot Elementary School","Portland","ME","Parent detained outside elementary school. Agents refused to identify themselves to school staff","School","https://www.mainepublic.org/courts-and-crime/2025-09-12/arrest-of-a-portland-parent-near-an-elementary-school-by-unidentified-agents-sparks-widespread-fear","",43.69585,-70.30986],
-  ["2026-02-27","University of Kansas Campus","Lawrence","KS","ICE detains two near KU campus, protests ensue","School","https://www.kansascity.com/news/local/article314866318.html","",38.95578,-95.25062],
-  ["2025-06-24","Airport Court House","Los Angeles","CA","ICE arrests at LA court house blindsides attendees","Court House","https://www.latimes.com/california/story/2025-06-25/ice-arrests-los-angeles-courthouse","",33.92862,-118.37156],
-  ["2025-08-05","Southwest Elementary School","Phoenix","AZ","Two people detained near elementary school","School","https://cactuspolitics.com/2025/08/two-people-detained-by-southwest-elementary-school-raises-concerns/","",33.36277,-112.08775],
-  ["2026-03-09","WIC Supplemental Food Program Office","Charlotte","NC","Where's my dad?' Girls ask after ICE arrests man outside Charlotte Health Office","Hospital/Medical Services","https://www.charlotteobserver.com/news/local/article315261310.html","",35.27399,-80.85577],
-  ["2025-10-21","Decatur Classical School","Chicago","IL","Agents arrest vendor right outside North Side school","School","https://chicago.suntimes.com/immigration/2025/10/21/immigration-arrest-decatur-classical-school","",42.00972,-87.70495],
-  ["2026-01-23","Drachman Montessori Magnet School","Tucson","AZ","Three asylum seekers arrested by masked agents outside school playground","School","https://tucson.com/news/local/border/article_7ca5ee34-53c0-4e2f-8ee2-f641322715b8.html","",32.20869,-110.97367],
-  ["2025-12-06","Augsburg University","Minneapolis","MN","University President says ICE illegally detained student","School","https://www.mprnews.org/story/2025/12/08/augsburg-university-president-ice-illegally-detained-student-didnt-show-warrant","",44.96569,-93.24145],
-  ["2025-08-19","Garden Grove Elementary School","Garden Grove","CA","Father briefly detained after dropping his child off at a Garden Grove elementary school","School","https://www.ocregister.com/2025/08/20/father-briefly-detained-by-ice-after-dropping-off-child-at-garden-grove-school/","",33.77486,-117.93929],
-  ["2025-06-07","Queens Court House","Queens","NY","NYC Public School sutdent detained outside local courthouse","Court House","https://www.cbsnews.com/newyork/news/queens-high-school-student-detained-ice/","",40.74318,-73.85282],
-  ["2025-09-25","DC Bilingual Public Charter School","Washington","DC","ICE arrest two men outisde a public charter school","School","https://www.nbcwashington.com/investigations/after-immigration-arrest-near-dc-school-how-an-educator-and-officer-found-common-ground/4054518/","",38.95498,-77.00655],
-  ["2025-07-18","Juanita Kidd Stout Center for Criminal Justice","Philadelphia","PA","ICE arrest outside of court house without a warrant. Agents refused to identify themselves","Court House","https://www.cbsnews.com/philadelphia/news/ice-arrest-philadelphia-courthouse/","",39.95354,-75.16184],
-  ["2025-08-21","Cottonwood School","Portland","OR","School forced to relocate after ICE engages in activity nearby created safety concerns","School","https://www.kgw.com/article/news/local/protests/cottonwood-school-relocates-consistent-protests-outside-ice-facility/283-ca0ae70c-05c5-41c0-b55b-4baed5063b2c","",45.50493,-122.67815],
-  ["2025-06-11","Sterling Immigration Court","Sterling","VA","ICE agents detain people outside Virginia immigration court","Court House","https://www.nbcwashington.com/news/local/ice-agents-detain-people-outside-immigration-court-strong-arm-activists-filming/3934089/","",39.03102,-77.41003],
-  ["2025-09-24","Alamosa County courthouse","Alamosa","CO","ICE agents point guns at and then smash the window of a car carrying a couple and their one-month-old baby on their way home from Alamosa County","Court House","https://coloradosun.com/2025/10/01/ice-alamosa-arrest-gunpoint-infant/","",37.47202,-105.86292],
-  ["2026-02-12","Lindenwold Public Schools bus stop","Lindenwold","NJ","\"We were all scared,\" says child who ran as ICE operation unfolded near NJ school bus stop","School","https://www.cbsnews.com/news/new-jersey-ice-operation-lindenwold-10-year-old-recounts-fleeing/","",39.81995,-74.99243]
-];
-
-const TYPE_DISPLAY = {
-  "Religious Site": "Religious Site",
-  "Court House": "Courthouse",
-  "School": "School",
-  "Hospital/Medical Services": "Hospital / Medical",
-  "Essential Services": "Essential Services",
-  "Food Pantry": "Food Pantry",
-  "Facility": "Detention Facility"
-};
-const TYPE_CLASS = {
-  "Religious Site": "tag-Religious",
-  "Court House": "tag-Court",
-  "School": "tag-School",
-  "Hospital/Medical Services": "tag-Hospital",
-  "Essential Services": "tag-Essential",
-  "Food Pantry": "tag-Food",
-  "Facility": "tag-Facility"
-};
-const DOT_COLORS = {
-  "Religious Site": "#1a4a6b","Court House": "#6b3a00","School": "#2d6a2d",
-  "Hospital/Medical Services": "#6b006b","Essential Services": "#00506b",
-  "Food Pantry": "#00506b","Facility": "#4a4a00"
-};
-
-const incidents = RAW.map(r => ({
-  date:r[0],name:r[1],city:r[2],state:r[3],desc:r[4],type:r[5],source:r[6],sourcelabel:r[7],lat:r[8],lon:r[9]
-})).filter(r => r.name);
-
-// Stats
-const states = [...new Set(incidents.map(i=>i.state))].filter(Boolean);
-const types  = [...new Set(incidents.map(i=>i.type))].filter(Boolean);
-document.getElementById('stat-total').textContent = incidents.length;
-document.getElementById('stat-types').textContent = types.length;
-document.getElementById('stat-updated').textContent = 'May 2026';
-document.getElementById('footer-updated').textContent =
-  'Database last updated May 2026. ' + incidents.length + ' incidents documented. All sourced from public records and news reports.';
-
-// Populate filters
-const stateSelect = document.getElementById('filter-state');
-[...states].sort().forEach(s => { const o=document.createElement('option');o.value=s;o.textContent=s;stateSelect.appendChild(o); });
-const typeSelect = document.getElementById('filter-type');
-[...types].sort().forEach(t => { const o=document.createElement('option');o.value=t;o.textContent=TYPE_DISPLAY[t]||t;typeSelect.appendChild(o); });
-
-// Map
-const map = L.map('map',{scrollWheelZoom:false}).setView([38.5,-96],4);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
-  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',maxZoom:18
-}).addTo(map);
-incidents.forEach(inc => {
-  if (!inc.lat || !inc.lon || isNaN(inc.lat) || isNaN(inc.lon)) return;
-  const color = DOT_COLORS[inc.type] || '#b5320a';
-  const dateStr = inc.date ? new Date(inc.date+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}) : 'Date unknown';
-  L.circleMarker([inc.lat,inc.lon],{radius:7,fillColor:color,color:'#fff',weight:1.5,opacity:1,fillOpacity:0.85})
-    .addTo(map)
-    .bindPopup(`<div class="popup-loc">${inc.name}</div><div class="popup-meta" style="font-size:0.75rem;color:#6b6b6b;">${inc.city}, ${inc.state} &middot; ${dateStr}<br>${TYPE_DISPLAY[inc.type]||inc.type}</div>`);
+// Filter options, with counts
+const stateCounts = {}, typeCounts = {};
+INCIDENTS.forEach(i => { stateCounts[i.s] = (stateCounts[i.s] || 0) + 1; i.t.forEach(t => typeCounts[t] = (typeCounts[t] || 0) + 1); });
+Object.keys(stateCounts).sort((a, b) => (STATE_NAMES[a] || a).localeCompare(STATE_NAMES[b] || b)).forEach(s => {
+  $('filter-state').add(new Option(`${STATE_NAMES[s] || s} (${stateCounts[s]})`, s));
+});
+Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]).forEach(t => {
+  $('filter-type').add(new Option(`${t} (${typeCounts[t]})`, t));
 });
 
-// Card rendering
-function formatDate(d) {
-  if (!d) return 'Date unknown';
-  try { return new Date(d+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
-  catch(e) { return d; }
+function card(i) {
+  const tags = i.t.map(t => `<span class="tag ${TYPE_CLASS[t] || 'tag-essential'}">${esc(t)}</span>`).join('');
+  return `<article class="card">
+    <div class="card-header"><time class="card-date" datetime="${i.d}">${fmtDate(i.d)}</time><div class="tags">${tags}</div></div>
+    <h3 class="card-location">${esc(i.n)}</h3>
+    <p class="card-place">${esc(i.c)}, ${esc(STATE_NAMES[i.s] || i.s)}</p>
+    <p class="card-desc">${esc(i.x)}</p>
+    <a class="card-source" href="${esc(i.u)}" target="_blank" rel="noopener">Source: ${esc(host(i.u))} &rarr;</a>
+  </article>`;
 }
 
-function renderCards(data) {
-  const grid = document.getElementById('cards-grid');
-  const none = document.getElementById('no-results');
-  document.getElementById('results-count').textContent = data.length + ' of ' + incidents.length + ' incidents';
-  if (!data.length) { grid.innerHTML=''; none.style.display='block'; return; }
-  none.style.display = 'none';
-  grid.innerHTML = data.map(inc => {
-    const tagClass = TYPE_CLASS[inc.type] || 'tag-Facility';
-    const tagLabel = TYPE_DISPLAY[inc.type] || inc.type;
-    const hasURL = isURL(inc.source);
-    const desc = inc.desc && inc.desc !== '`' ? inc.desc : '';
-    const displayDesc = desc.length > 280
-      ? truncate(desc, 240) + (hasURL ? ` <a href="${inc.source}" target="_blank" rel="noopener" style="color:var(--accent);">Read more →</a>` : '') 
-      : desc;
-    return `<div class="card">
-      <div class="card-header">
-        <span class="card-date">${formatDate(inc.date)}</span>
-        <span class="card-tag ${tagClass}">${tagLabel}</span>
-      </div>
-      <div class="card-location">${inc.name}</div>
-      <div class="card-place">${inc.city}, ${inc.state}</div>
-      ${displayDesc ? `<p class="card-desc">${displayDesc}</p>` : ''}
-      ${hasURL ? `<a class="card-source" href="${inc.source}" target="_blank" rel="noopener">Source: ${srcDomain(inc.source)} →</a>` : (inc.sourcelabel ? `<span class="card-source-label">Source: ${inc.sourcelabel}</span>` : '')}
-    </div>`;
-  }).join('');
+function render() {
+  const visible = current.slice(0, shown);
+  $('cards-grid').innerHTML = visible.map(card).join('');
+  $('cards-grid').style.display = current.length ? '' : 'none';
+  $('no-results').style.display = current.length ? 'none' : 'block';
+  $('load-more').style.display = current.length > shown ? 'block' : 'none';
+  $('load-more').textContent = `Show more incidents (${current.length - shown} remaining)`;
+  $('results-count').textContent = `Showing ${visible.length} of ${current.length} matching incidents (${INCIDENTS.length} total)`;
 }
 
-function applyFilters() {
-  const st = document.getElementById('filter-state').value;
-  const ty = document.getElementById('filter-type').value;
-  const so = document.getElementById('sort-by').value;
-  let data = incidents.filter(i => (!st||i.state===st) && (!ty||i.type===ty));
-  if (so==='date-desc') data.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  else if (so==='date-asc') data.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  else if (so==='state') data.sort((a,b)=>a.state.localeCompare(b.state));
-  else if (so==='type') data.sort((a,b)=>a.type.localeCompare(b.type));
-  renderCards(data);
+function apply() {
+  const q = $('q').value.trim().toLowerCase();
+  const st = $('filter-state').value, ty = $('filter-type').value, so = $('sort-by').value;
+  current = INCIDENTS.filter(i =>
+    (!st || i.s === st) &&
+    (!ty || i.t.includes(ty)) &&
+    (!q || [i.n, i.c, i.x, STATE_NAMES[i.s] || '', i.s, i.t.join(' ')].join(' ').toLowerCase().includes(q))
+  );
+  const byDate = (a, b) => b.d.localeCompare(a.d);
+  if (so === 'date-desc') current.sort(byDate);
+  else if (so === 'date-asc') current.sort((a, b) => a.d.localeCompare(b.d));
+  else if (so === 'state') current.sort((a, b) => (STATE_NAMES[a.s] || a.s).localeCompare(STATE_NAMES[b.s] || b.s) || byDate(a, b));
+  else if (so === 'type') current.sort((a, b) => a.t[0].localeCompare(b.t[0]) || byDate(a, b));
+  shown = PAGE;
+  render();
 }
-function resetFilters() {
-  document.getElementById('filter-state').value='';
-  document.getElementById('filter-type').value='';
-  document.getElementById('sort-by').value='date-desc';
-  applyFilters();
-}
-applyFilters();
+
+['filter-state', 'filter-type', 'sort-by'].forEach(id => $(id).addEventListener('change', apply));
+$('q').addEventListener('input', apply);
+$('reset').addEventListener('click', () => { $('q').value = ''; $('filter-state').value = ''; $('filter-type').value = ''; $('sort-by').value = 'date-desc'; apply(); });
+$('load-more').addEventListener('click', () => { shown += PAGE; render(); });
+apply();
 </script>
 </body>
 </html>
